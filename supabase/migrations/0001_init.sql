@@ -164,7 +164,7 @@ create or replace function public.submit_selfie() returns void language sql secu
 $$;
 
 -- Her place in line in her area: invited friends first, then sign-up time.
-create or replace function public.my_waitlist() returns table (area_name text, city text, position bigint, total bigint, target int, is_open boolean, invite_code text, points int)
+create or replace function public.my_waitlist() returns table (area_name text, city text, "position" bigint, total bigint, target int, is_open boolean, invite_code text, points int)
 language sql stable security definer set search_path = public as $$
   with mine as (select * from public.waitlist where user_id = auth.uid()),
   ranked as (
