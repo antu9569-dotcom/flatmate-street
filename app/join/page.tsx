@@ -145,7 +145,7 @@ export default function Join() {
   if (!supabase) return (
     <div id="join"><div className="center">
       <h2 style={{ fontSize: 32 }}>Almost ready</h2>
-      <p className="notice">Sign-up turns on once the database is connected. The steps are in the README.</p>
+      <p className="notice">Sign-up turns on once the database is connected. If you set it up already, check NEXT_PUBLIC_SUPABASE_URL in Vercel: it should look like https://xxxx.supabase.co.</p>
       <Link className="btn ghost" href="/">Back to the street</Link>
     </div></div>
   );
