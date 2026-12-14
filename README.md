@@ -9,7 +9,7 @@ Built with Next.js, Supabase (database, login, photo storage) and GSAP. Free to 
 ## Setup, once
 
 1. **Supabase**: create a project at supabase.com, region **Mumbai (ap-south-1)**.
-2. In Supabase, open **SQL Editor**, paste all of `supabase/migrations/0001_init.sql` and run it.
+2. In Supabase, open **SQL Editor**, paste all of `supabase/migrations/0001_init.sql` and run it. Then do the same with `0002_profiles_and_matching.sql`.
 3. In Supabase, open **Authentication > Emails > Templates > Magic Link** and put the code in the email, for example:
    `<p>Your code is <b>{{ .Token }}</b></p>`. Do the same in the **Confirm signup** template.
 4. Optional, for more than a few emails an hour: **Authentication > Emails > SMTP Settings** with a free Resend account.
@@ -25,6 +25,9 @@ Built with Next.js, Supabase (database, login, photo storage) and GSAP. Free to 
 
 - `/` the street. `?ref=CODE` remembers who invited her.
 - `/join` sign-up: email code, basics, 3 to 6 photos, live selfie, how you live, likes, 3 prompts, preview, then the waitlist with an invite link.
+- `/browse` once her selfie is approved and her area is open: one Hinge-style profile at a time. Like a photo or a prompt with an optional note, or pass.
+- `/likes` who liked her, what they liked and their note. Like back to match.
+- `/chats` her matches, and live chat.
 - `/admin` selfie review and area switches.
 
 ## The live selfie check
