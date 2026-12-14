@@ -211,6 +211,30 @@ export default function Join() {
     job: b.job, hometown: b.hometown, languages: langs, room: roomData, room_photo_count: roomPhotos.length,
   };
 
+  if (step === 0) return (
+    <div id="join" className="join-landing">
+      <div className="join-hero">
+        <div className="join-brand"><span className="px">flatmate street</span></div>
+        <p className="join-tagline">find your flatmate. not just a flat.</p>
+        <div className="join-stickers">
+          <span className="sticker s1">no creeps</span>
+          <span className="sticker s2">women only</span>
+          <span className="sticker s3">verified</span>
+        </div>
+      </div>
+      <div className="join-card">
+        <h2>Join the waitlist</h2>
+        <p>We will send a login link to your email. No password needed.</p>
+        <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" /></label>
+        <span className="err" role="alert">{err}</span>
+        <button className="btn" disabled={!ok || busy} onClick={() => sendCode()} style={{ width: '100%', marginTop: 8 }}>
+          {busy ? 'One sec' : 'Send me a link'}
+        </button>
+      </div>
+      <p className="join-back"><Link href="/">&#8592; Back to the street</Link></p>
+    </div>
+  );
+
   return (
     <div id="join">
       <div className="app">
@@ -221,12 +245,6 @@ export default function Join() {
         </div>
 
         <div className="step">
-          {step === 0 && <>
-            <div className="join-brand"><span className="px">flatmate street</span></div>
-            <h2>Join the waitlist</h2>
-            <p>We will send a login link to your email. No password needed.</p>
-            <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
-          </>}
 
           {step === 1 && <>
             <h2>Check your inbox</h2>
