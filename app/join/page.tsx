@@ -55,6 +55,13 @@ export default function Join() {
       setUid(u.id); setEmail(u.email || '');
       if (!(await loadWaitlist())) setStep(2);
     });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+        setUid(session.user.id); setEmail(session.user.email || '');
+        if (!(await loadWaitlist())) setStep(2);
+      }
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   const cityAreas = useMemo(() => areas.filter(a => a.city === city), [areas, city]);
@@ -74,7 +81,7 @@ export default function Join() {
 
   const sendCode = () => run(async () => {
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('That email does not look right.');
-    const { error } = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+    const { error } = await supabase!.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: window.location.origin + '/join' } });
     if (error) throw error;
     setStep(1);
   });
@@ -215,14 +222,16 @@ export default function Join() {
 
         <div className="step">
           {step === 0 && <>
-            <h2>Hi! What is your email?</h2>
-            <p>We will send a 6-digit code. No password to remember.</p>
+            <div className="join-brand"><span className="px">flatmate street</span></div>
+            <h2>Join the waitlist</h2>
+            <p>We will send a login link to your email. No password needed.</p>
             <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
           </>}
 
           {step === 1 && <>
             <h2>Check your inbox</h2>
-            <p>Type the code we sent to {email}.</p>
+            <p>We sent a link to <b>{email}</b>. Click it to continue.</p>
+            <p style={{ fontSize: 14, opacity: 0.7, marginTop: 8 }}>Or type the 6-digit code from the email:</p>
             <label>Code<input inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={e => setCode(e.target.value)} /></label>
             <button className="chip" type="button" onClick={() => setStep(0)}>Use a different email</button>
           </>}
@@ -324,7 +333,7 @@ export default function Join() {
       <div className="foot"><div className="in">
         <span className="err" role="alert">{err}</span>
         <button className="btn" disabled={!ok || busy} onClick={() => next ? next() : go(1)}>
-          {busy ? 'One sec' : step === 0 ? 'Send code' : step === 1 ? 'Verify' : step === 9 ? 'Join the waitlist' : 'Next'}
+          {busy ? 'One sec' : step === 0 ? 'Send me a link' : step === 1 ? 'Verify code' : step === 9 ? 'Join the waitlist' : 'Next'}
         </button>
       </div></div>
     </div>
