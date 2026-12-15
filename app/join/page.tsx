@@ -214,7 +214,7 @@ export default function Join() {
   if (step === 0) return (
     <div id="join" className="join-landing">
       <div className="join-hero">
-        <div className="join-brand"><span className="px">flatmate street</span></div>
+        <div className="join-brand"><span className="px">gharwali</span></div>
         <p className="join-tagline">find your flatmate. not just a flat.</p>
         <div className="join-stickers">
           <span className="sticker s1">no creeps</span>

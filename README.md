@@ -1,4 +1,4 @@
-# flatmate street (working name)
+# gharwali
 
 A women-only flatmate finder for Indian cities. The front page is a pixel street that changes per city.
 Women sign up with an email code, add photos, do a quick live selfie check and join a waitlist for their area.

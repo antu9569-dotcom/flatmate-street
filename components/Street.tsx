@@ -22,7 +22,7 @@ export default function Street() {
   return (
     <div id="home" ref={root}>
       <div className="top">
-        <div className="brand">flatmate street <small>working name</small></div>
+        <div className="brand">gharwali</div>
         <div>
           <div className="cities" id="cities" role="group" aria-label="Pick your city"></div>
           <div className="cities sub" id="ncr" role="group" aria-label="Pick a part of Delhi NCR" hidden style={{ marginTop: 8 }}></div>
