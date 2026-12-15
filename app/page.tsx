@@ -1,6 +1,12 @@
 import Street from '@/components/Street';
+import WaitlistPage from '@/components/WaitlistPage';
+
+const WAITLIST_MODE = process.env.NEXT_PUBLIC_WAITLIST_MODE === 'true';
 
 export default function Home() {
+  if (WAITLIST_MODE) {
+    return <WaitlistPage />;
+  }
   return (
     <>
       <Street />
