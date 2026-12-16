@@ -5,7 +5,7 @@ export default function Home() {
     <>
       <Street />
       <footer>
-        <span className="px">flatmate street</span>
+        <span className="px">gharwali</span>
         <span>A women-only flatmate finder for Indian cities. Matching opens area by area once enough women join.</span>
       </footer>
     </>
