@@ -20,7 +20,7 @@ async function sendConfirmation(to: string, name: string, city: string) {
   await transport.sendMail({
     from: `Gharwali <${process.env.MAIL_FROM || SMTP_USER}>`,
     to,
-    subject: "You're on the Gharwali waitlist ☕",
+    subject: "You're on the Gharwali waitlist",
     text: `Hi ${first},\n\nYou're on the Gharwali waitlist for ${city}.\n\nGharwali helps women in India find flatmates who live the way they do. We'll email you the moment we open in ${city}.\n\nNew in town? Not anymore.\n\nThe Gharwali team\n${site}`,
     html: `<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#2A1630">
 <p style="display:inline-block;background:#F4A300;border:3px solid #2A1630;padding:4px 12px;font-weight:700;font-size:18px;margin:0 0 20px">gharwali</p>
