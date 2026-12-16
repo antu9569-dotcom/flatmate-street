@@ -69,6 +69,7 @@ export function flatLine(p: Profile, areaName: string) {
     return `Has a ${p.room.bhk || 'flat'} in ${areaName}, room free${when}${p.room.rent ? `, ${rupees(p.room.rent)}` : ''}`;
   const budget = p.budget ? `, up to ${rupees(p.budget)}` : '';
   if (p.looking === 'A flat with a flatmate') return `Looking for a flat in ${areaName}${budget}${when}`;
+  if (p.looking === 'A flatmate to find a flat with') return `Looking for a flatmate to hunt for a flat together in ${areaName}${budget}${when}`;
   return `Open to sharing her flat or finding one in ${areaName}${budget}${when}`;
 }
 

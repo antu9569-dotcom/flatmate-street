@@ -35,7 +35,7 @@ export default function Join() {
   const [uid, setUid] = useState('');
   const [city, setCity] = useState('mumbai');
   const [areas, setAreas] = useState<Area[]>([]);
-  const [b, setB] = useState({ first_name: '', age: '', area_key: '', area_text: '', role: 'Working professional', looking: 'Either', budget: '', move_month: '', phone: '', social: '', job: '', hometown: '' });
+  const [b, setB] = useState({ first_name: '', age: '', area_key: '', area_text: '', role: 'Working professional', looking: 'A flatmate to find a flat with', budget: '', move_month: '', phone: '', social: '', job: '', hometown: '' });
   const [langs, setLangs] = useState<string[]>(['English']);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [room, setRoom] = useState({ bhk: '2BHK', furnished: 'Semi-furnished', rent: '', deposit: '' });
@@ -151,7 +151,7 @@ export default function Join() {
   const ok = [
     /^\S+@\S+\.\S+$/.test(email),
     /^\d{6,8}$/.test(code.trim()),
-    b.first_name.trim() && +b.age >= 18 && +b.age <= 80 && typedArea.length >= 2 && b.social.trim().length >= 5,
+    b.first_name.trim() && +b.age >= 18 && +b.age <= 80 && typedArea.length >= 2 && b.social.trim().length >= 5 && !!b.move_month && (hasRoom || +b.budget >= 1000),
     photos.length >= 3,
     !hasRoom || (+room.rent > 0),
     !!selfie,
@@ -289,9 +289,9 @@ export default function Join() {
             <div className="grp">Languages you speak</div>
             <div className="chips">{LANGUAGES.map(l => chip(langs.includes(l), l, () => toggle(langs, setLangs, l, 5)))}</div>
             <div className="grp">I am looking for</div>
-            <div className="chips">{['A flatmate for my flat', 'A flat with a flatmate', 'Either'].map(r => chip(b.looking === r, r, () => setB({ ...b, looking: r })))}</div>
-            {!hasRoom && <label>Monthly rent budget (Rs, optional)<input inputMode="numeric" value={b.budget} onChange={e => setB({ ...b, budget: e.target.value.replace(/\D/g, '') })} /></label>}
-            <label>Moving in (optional)<input type="month" value={b.move_month} onChange={e => setB({ ...b, move_month: e.target.value })} /></label>
+            <div className="chips">{['A flatmate for my flat', 'A flat with a flatmate', 'A flatmate to find a flat with', 'Either'].map(r => chip(b.looking === r, r, () => setB({ ...b, looking: r })))}</div>
+            {!hasRoom && <label>Monthly rent budget (Rs)<input inputMode="numeric" value={b.budget} onChange={e => setB({ ...b, budget: e.target.value.replace(/\D/g, '') })} /></label>}
+            <label>Moving in<input type="month" value={b.move_month} onChange={e => setB({ ...b, move_month: e.target.value })} /></label>
             <label>Your Instagram or LinkedIn link (only our team sees this, to check you are a real woman)<input type="url" inputMode="url" placeholder="instagram.com/yourname" value={b.social} onChange={e => setB({ ...b, social: e.target.value })} /></label>
             <label>Phone (optional, never shown)<input type="tel" autoComplete="tel" value={b.phone} onChange={e => setB({ ...b, phone: e.target.value })} /></label>
           </>}
@@ -364,6 +364,10 @@ export default function Join() {
 
       <div className="foot"><div className="in">
         <span className="err" role="alert">{err}</span>
+        {step === 2 && !ok && <p className="tip" style={{ marginBottom: 8 }}>Still needed: {[
+          !b.first_name.trim() && 'first name', !(+b.age >= 18 && +b.age <= 80) && 'age (18+)', typedArea.length < 2 && 'area',
+          !hasRoom && +b.budget < 1000 && 'rent budget (Rs 1,000 or more)', !b.move_month && 'moving-in month', b.social.trim().length < 5 && 'Instagram or LinkedIn link',
+        ].filter(Boolean).join(', ')}</p>}
         <button className="btn" disabled={!ok || busy} onClick={() => next ? next() : go(1)}>
           {busy ? 'One sec' : step === 0 ? 'Send me a link' : step === 1 ? 'Verify code' : step === 9 ? 'Finish my profile' : 'Next'}
         </button>
