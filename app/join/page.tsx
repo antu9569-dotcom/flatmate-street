@@ -225,8 +225,8 @@ export default function Join() {
         </div>
       </div>
       <div className="join-card">
-        <h2>Join the waitlist</h2>
-        <p>We will send a login link to your email. No password needed.</p>
+        <h2>Create your profile</h2>
+        <p>Start with your email. WeWe will send a login link to your email. No password needed.apos;ll send a link and a 6-digit code, then youWe will send a login link to your email. No password needed.apos;ll add your photos, a quick selfie and a few questions about how you live.</p>
         <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" /></label>
         <span className="err" role="alert">{err}</span>
         <button className="btn" disabled={!ok || busy} onClick={() => sendCode()} style={{ width: '100%', marginTop: 8 }}>
@@ -353,7 +353,7 @@ export default function Join() {
       <div className="foot"><div className="in">
         <span className="err" role="alert">{err}</span>
         <button className="btn" disabled={!ok || busy} onClick={() => next ? next() : go(1)}>
-          {busy ? 'One sec' : step === 0 ? 'Send me a link' : step === 1 ? 'Verify code' : step === 9 ? 'Join the waitlist' : 'Next'}
+          {busy ? 'One sec' : step === 0 ? 'Send me a link' : step === 1 ? 'Verify code' : step === 9 ? 'Finish my profile' : 'Next'}
         </button>
       </div></div>
     </div>
