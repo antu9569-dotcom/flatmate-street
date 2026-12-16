@@ -2,6 +2,8 @@
 (function(){
 let c;
 const S=7.6,VW=190,WH=114,INK='#2A1630',GR=104,CX=95,K=.56,PK=1.4;
+let SHOWV=true;
+const VENDOR={skin:'#8D5524',skinS:'#70401A',hair:'#120C0A',style:'bun',top:'kurta',top1:'#E8562A',top2:'#FFB08A',trim:'#FFD23F',dup:'#FFD23F',dupS:'#E0B020',bottom:'churidar',pant:'#2A1630',pantS:'#1A0E20',shoe:'jutti',shoeC:'#2A1630',bindi:1,earring:1,bangle:1};
 const FONT={A:['010','101','111','101','101'],B:['110','101','110','101','110'],C:['111','100','100','100','111'],D:['110','101','101','101','110'],E:['111','100','110','100','111'],F:['111','100','110','100','100'],G:['111','100','101','101','111'],H:['101','101','111','101','101'],I:['111','010','010','010','111'],J:['001','001','001','101','111'],K:['101','101','110','101','101'],L:['100','100','100','100','111'],M:['101','111','111','101','101'],N:['101','111','111','111','101'],O:['111','101','101','101','111'],P:['110','101','110','100','100'],Q:['111','101','101','111','001'],R:['110','101','110','101','101'],S:['111','100','111','001','111'],T:['111','010','010','010','010'],U:['101','101','101','101','111'],V:['101','101','101','101','010'],W:['101','101','111','111','101'],X:['101','101','010','101','101'],Y:['101','101','010','010','010'],Z:['111','001','010','100','111'],'-':['000','000','111','000','000'],'1':['010','110','010','010','111'],'8':['111','101','111','101','111']};
 const BODY={woman:["..hhhh..",".hhhhhh.",".hssssh.",".hssssh.","..ssss..",".ddkkdd.","skkddkks","skkkkkks","skkkkkks",".kkkkkk.",".kkkkkk.",".kkkkkk."],
  worker:["..hhhh..",".hhhhhh.",".hssssh.","..ssss..","..ssss..",".kkwwkk.","skkwkkbb","skkwkkbb","skkkkkbb",".kkkkkk.",".llllll.",".ll..ll."],
@@ -334,7 +336,7 @@ tree(CX-75,false);lamp(CX-56,false);
 tree(CX+75,true);lamp(CX+56,true);
 const SX=CX-4;
 c.save();c.translate(SX,GR);c.scale(K,K);c.translate(-SX,-GR);
-stall(SX-42,()=>lady(SX-12*K-6.5,{skin:'#8D5524',skinS:'#70401A',hair:'#120C0A',style:'bun',top:'kurta',top1:'#E8562A',top2:'#FFB08A',trim:'#FFD23F',dup:'#FFD23F',dupS:'#E0B020',bottom:'churidar',pant:'#2A1630',pantS:'#1A0E20',shoe:'jutti',shoeC:'#2A1630',bindi:1,earring:1,bangle:1,glass:false},false,.5,GR-6));
+stall(SX-42,()=>{if(SHOWV)lady(SX-12*K-6.5,VENDOR,false,.5,GR-6)});
 c.restore();
 lady(CX-63,{skin:'#C68642',skinS:'#A86B35',hair:'#1A1210',style:'braid',top:'kurta',top1:'#C8175D',top2:'#F7A1C4',trim:'#F4C430',dup:'#F4A300',dupS:'#D98A00',bottom:'churidar',pant:'#FFF6E4',pantS:'#E8D8B8',shoe:'jutti',shoeC:'#7A2A3A',bindi:1,earring:1,bangle:1});
 lady(CX-48,{skin:'#8D5524',skinS:'#70401A',hair:'#120C0A',style:'bun',flower:1,top:'sari',top1:'#0B8A7A',top2:'#087064',trim:'#F4C430',blouse:'#F4A300',shoe:'heel',shoeC:'#2A1630',bindi:1,earring:1,bangle:1});
@@ -345,7 +347,13 @@ lady(CX+46,{skin:'#E0AC69',skinS:'#C08C4A',hair:'#3A2214',hairH:'#5A3A24',style:
 const OFFICE={skin:'#A86B3C',skinS:'#8A522A',hair:'#1A1210',style:'long',top:'office',top1:'#E3A72F',top2:'#B9822A',bottom:'trousers',pant:'#1E2761',pantS:'#141A45',shoe:'heel',shoeC:'#2A1630',bag:'tote',bagC:'#0B5D5E',earring:1,bindi:1};
 window.drawChaiScene=function(cv,ov){
   cv.width=VW*S;cv.height=WH*S;c=cv.getContext('2d');c.setTransform(S,0,0,S,0,0);c.imageSmoothingEnabled=false;
-  drawStatic();
+  SHOWV=true;drawStatic();
+  const bg=[document.createElement('canvas'),document.createElement('canvas')];
+  bg.forEach(b=>{b.width=cv.width;b.height=cv.height});
+  bg[0].getContext('2d').drawImage(cv,0,0);
+  SHOWV=false;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(S,0,0,S,0,0);drawStatic();bg[1].getContext('2d').drawImage(cv,0,0);
+  let away=-1;const setAway=v=>{if(v===away)return;away=v;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.drawImage(bg[v?1:0],0,0);c.setTransform(S,0,0,S,0,0)};
+  setAway(0);
   ov.width=VW*S;ov.height=WH*S;const o=ov.getContext('2d');o.setTransform(S,0,0,S,0,0);o.imageSmoothingEnabled=false;
   const oR=(x,y,w,h,col)=>{o.fillStyle=col;o.fillRect(x,y,w,h)};
   const oO=(x,y,w,h,col)=>{oR(x-.5,y-.5,w+1,h+1,INK);oR(x,y,w,h,col)};
@@ -353,8 +361,11 @@ window.drawChaiScene=function(cv,ov){
   const U=.62, OX=CX+29;
   const emptyHands=ladyCanvas({...OFFICE,glass:false}), withChai=ladyCanvas(OFFICE);
   function office(held){const img=held?withChai:emptyHands;o.save();o.translate(OX+LW*U,0);o.scale(-1,1);o.drawImage(img,0,GR-54*U,LW*U,LH*U);o.restore()}
+  const vHold=ladyCanvas(VENDOR), vEmpty=ladyCanvas({...VENDOR,glass:false});
+  function vendor(x,held,back,bob){const img=held?vHold:vEmpty,y=GR-54*U-bob;o.save();if(back){o.translate(x+LW*U,0);o.scale(-1,1);o.drawImage(img,0,y,LW*U,LH*U)}else o.drawImage(img,x,y,LW*U,LH*U);o.restore()}
+  const VA=78, VB=110;
   const gY=GR-32.5*U, gx=(x,flip)=>flip?x+(LW-15.5)*U:x+15.5*U;
-  const handTo=[gx(OX,true),gY], handFrom=[86,75];
+  const handTo=[gx(OX,true),gY], handFrom=[gx(VB,false),gY];
   function chaiGlass(x,y){oR(x-2.2,y-2.8,4.4,5.6,INK);oR(x-1.6,y-2.2,3.2,4.4,'#E4F4F8');oR(x-1.6,y-.9,3.2,3.1,'#C8813A');oR(x-1.6,y-.9,3.2,.6,'#F6E7C8');oR(x-1.6,y-2.2,.6,3.6,'#FFFFFF')}
   const SX=CX-4,x0=SX-42,cy=GR-34,T=(x,y)=>[SX+(x-SX)*K,GR+(y-GR)*K];
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
@@ -363,11 +374,11 @@ window.drawChaiScene=function(cv,ov){
   const ASK=[80,50,'ADRAK OR ELAICHI?',INK], A1=[44,61,'BOTH...','#C8175D'], A2=[148,61,'...LIKE US.','#C8175D'];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(RM){office(true);banner(...ASK,.7);banner(...A1,.7);banner(...A2,.7);return()=>{}}
-  let puffs=[],raf=0;const t0=performance.now(),CYCLE=8;
+  let puffs=[],raf=0;const t0=performance.now(),CYCLE=9;
   const pop=(t,at,end)=>t<at||t>end?0:t<at+.08?.6:t<at+.16?.78:.7;
   const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
   function frame(now){
-    const t=((now-t0)/1000)%CYCLE, held=t>=3.4;
+    const t=((now-t0)/1000)%CYCLE, held=t>=4.4;
     o.clearRect(0,0,VW,WH);
     office(held);
     const src=held?KETTLE.concat(CUPS,[MINE]):KETTLE.concat(CUPS);
@@ -375,12 +386,18 @@ window.drawChaiScene=function(cv,ov){
     for(const p of puffs){p.life++;p.y-=p.sp}
     puffs=puffs.filter(p=>p.life<p.max);
     for(const p of puffs){const q=p.life/p.max,a=(q<.25?q/.25:1-(q-.25)/.75)*.32;o.fillStyle='rgba(150,150,165,'+a.toFixed(3)+')';o.beginPath();o.arc(p.x+Math.sin(p.ph+q*5)*(.6+q*1.2),p.y,p.r0+q*2,0,6.283);o.fill()}
-    if(t>=2.5&&t<3.4){const p=ease((t-2.5)/.9),x=handFrom[0]+(handTo[0]-handFrom[0])*p,y=handFrom[1]+(handTo[1]-handFrom[1])*p-Math.sin(p*Math.PI)*7;chaiGlass(x,y)}
-    const a=pop(t,.3,6.8),b=pop(t,1.3,6.8),d=pop(t,1.9,6.8);
+    // vendor steps out, walks over, hands the chai, walks back
+    const out=t>=2.4&&t<6.2;setAway(out?1:0);
+    if(out){const step=Math.floor(t*6)%2?.45:0;
+      if(t<3.8){const p=(t-2.4)/1.4;vendor(VA+(VB-VA)*p,true,false,step)}
+      else if(t<4.4){vendor(VB,false,false,0);const p=ease((t-3.8)/.6),x=handFrom[0]+(handTo[0]-handFrom[0])*p,y=handFrom[1]+(handTo[1]-handFrom[1])*p-Math.sin(p*Math.PI)*3;chaiGlass(x,y)}
+      else if(t<4.8)vendor(VB,false,false,0);
+      else{const p=(t-4.8)/1.4;vendor(VB+(VA-VB)*p,false,true,step)}}
+    const a=pop(t,.3,7.6),b=pop(t,1.3,7.6),d=pop(t,1.9,7.6);
     if(a)banner(...ASK,a);if(b)banner(...A1,b);if(d)banner(...A2,d);
     raf=requestAnimationFrame(frame);
   }
   raf=requestAnimationFrame(frame);
-  return()=>cancelAnimationFrame(raf);
+  return()=>{cancelAnimationFrame(raf);setAway(0)};
 };
 })();
