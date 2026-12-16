@@ -12,6 +12,9 @@ import { VITALS, LIKES, LANGUAGES, PROMPT_GROUPS, HOME_PROMPTS, NOT_SAY, Prompt,
 type Area = { key: string; city: string; name: string };
 
 const STEPS = ['Email', 'Code', 'Basics', 'Photos', 'Room', 'Selfie', 'How you live', 'Likes', 'Prompts', 'Preview'];
+// Screens in the order she sees them: sign in, live selfie first, then her profile and photos.
+const ORDER = [0, 1, 5, 2, 3, 4, 6, 7, 8, 9];
+const FIRST_AFTER_SIGN_IN = ORDER[2];
 const FIRST_PROMPTS: Prompt[] = [{ q: HOME_PROMPTS[0], a: '' }, { q: PROMPT_GROUPS.Kitchen[0], a: '' }, { q: PROMPT_GROUPS.Weekends[0], a: '' }];
 
 async function shrink(file: File): Promise<Blob> {
@@ -55,12 +58,12 @@ export default function Join() {
       const u = data.session?.user;
       if (!u) return setStep(0);
       setUid(u.id); setEmail(u.email || '');
-      if (!(await loadWaitlist())) setStep(2);
+      if (!(await loadWaitlist())) setStep(FIRST_AFTER_SIGN_IN);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
       if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
         setUid(session.user.id); setEmail(session.user.email || '');
-        if (!(await loadWaitlist())) setStep(2);
+        if (!(await loadWaitlist())) setStep(FIRST_AFTER_SIGN_IN);
       }
     });
     return () => subscription.unsubscribe();
@@ -92,7 +95,7 @@ export default function Join() {
     const { data, error } = await supabase!.auth.verifyOtp({ email, token: code.trim(), type: 'email' });
     if (error) throw new Error('That code did not work. Check the latest email and try again.');
     setUid(data.user!.id);
-    if (!(await loadWaitlist())) setStep(2);
+    if (!(await loadWaitlist())) setStep(FIRST_AFTER_SIGN_IN);
   });
 
   function addTo(set: typeof setPhotos, max: number, have: number, files: FileList | null) {
@@ -149,7 +152,8 @@ export default function Join() {
     true,
   ][step];
   const next = [sendCode, checkCode, null, null, null, null, null, null, null, finish][step];
-  const go = (d: number) => { let n = step + d; if (n === 4 && !hasRoom) n += d; setStep(n); };
+  const pos = ORDER.indexOf(step);
+  const go = (d: number) => { let i = pos + d; if (ORDER[i] === 4 && !hasRoom) i += d; setStep(ORDER[i]); };
 
   if (!supabase) return (
     <div id="join"><div className="center">
@@ -225,8 +229,8 @@ export default function Join() {
         </div>
       </div>
       <div className="join-card">
-        <h2>Create your profile</h2>
-        <p>Start with your email. We will send a link and a 6-digit code, then you add your photos, a quick selfie and a few questions about how you live.</p>
+        <h2>Sign in</h2>
+        <p>New or returning, just enter your email. We will send a link and a 6-digit code. New here? Next comes a quick live selfie, then your profile and photos.</p>
         <label>Email<input type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@email.com" /></label>
         <span className="err" role="alert">{err}</span>
         <button className="btn" disabled={!ok || busy} onClick={() => sendCode()} style={{ width: '100%', marginTop: 8 }}>
@@ -241,9 +245,9 @@ export default function Join() {
     <div id="join">
       <div className="app">
         <div className="bar">
-          {step > 2 ? <button className="back" aria-label="Back" onClick={() => go(-1)}>&larr;</button>
+          {pos > 2 ? <button className="back" aria-label="Back" onClick={() => go(-1)}>&larr;</button>
             : <Link className="back btn ghost" style={{ minHeight: 44, boxShadow: 'none' }} aria-label="Back to the street" href="/street">&larr;</Link>}
-          <div className="prog" role="progressbar" aria-valuenow={step + 1} aria-valuemax={STEPS.length}><i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
+          <div className="prog" role="progressbar" aria-valuenow={pos + 1} aria-valuemax={STEPS.length}><i style={{ width: `${((pos + 1) / STEPS.length) * 100}%` }} /></div>
         </div>
 
         <div className="step">
@@ -305,8 +309,8 @@ export default function Join() {
 
           {step === 5 && <>
             <h2>Quick live selfie</h2>
-            <p>Follow three quick moves so we know you are real. Only our review team sees this frame. It is never on your profile.</p>
-            {selfie ? <div className="tip"><b>Done.</b> Your selfie will be checked against your photos.</div> : <Liveness onPass={setSelfie} />}
+            <p>Follow three quick moves so we know you are real. This shows you are a real person. The frame is never shown on your profile.</p>
+            {selfie ? <div className="tip"><b>Done.</b> You are verified. Next, build your profile.</div> : <Liveness onPass={setSelfie} />}
           </>}
 
           {step === 6 && <>

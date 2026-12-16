@@ -24,7 +24,7 @@ export default function Street() {
     <div>
     <div id="home" ref={root}>
       <div className="top">
-        <div className="brand">gharwali</div>
+        <div className="brand">gharwali <button className="btn ghost" style={{ marginLeft: 12, fontSize: 14, minHeight: 36, padding: '4px 12px' }} onClick={() => router.push('/join')}>Sign in</button></div>
         <div>
           <div className="cities" id="cities" role="group" aria-label="Pick your city"></div>
           <div className="cities sub" id="ncr" role="group" aria-label="Pick a part of Delhi NCR" hidden style={{ marginTop: 8 }}></div>
