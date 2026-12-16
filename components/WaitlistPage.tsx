@@ -40,6 +40,8 @@ export default function WaitlistPage() {
   /* ── form submission ── */
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!name.trim()) { setErr('Please tell us your name.'); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { setErr('Please check your email address.'); return; }
     if (!city) { setErr('Please pick your city.'); return; }
     setStatus('loading'); setErr('');
     try {
@@ -53,8 +55,9 @@ export default function WaitlistPage() {
         throw error;
       }
       setStatus('done');
-    } catch (ex: any) {
-      setErr(ex?.message ?? 'Something went wrong. Try again.');
+    } catch (ex) {
+      console.error('waitlist insert failed', ex);
+      setErr("We couldn't save that just now. Please check your connection and try again.");
       setStatus('error');
     }
   }
@@ -62,15 +65,14 @@ export default function WaitlistPage() {
   return (
     <div className="wl-root">
       <nav className="wl-nav">
-        <div className="wl-logo"><span className="wl-dot" />gharwali</div>
+        <div className="wl-logo"><svg className="wl-sun" viewBox="0 0 11 11" width="22" height="22" shapeRendering="crispEdges" aria-hidden="true"><g fill="#FF7A1A"><rect x="5" y="0" width="1" height="2" /><rect x="5" y="9" width="1" height="2" /><rect x="0" y="5" width="2" height="1" /><rect x="9" y="5" width="2" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="8" y="2" width="1" height="1" /><rect x="2" y="8" width="1" height="1" /><rect x="8" y="8" width="1" height="1" /></g><g fill="#F4A300"><rect x="4" y="3" width="3" height="5" /><rect x="3" y="4" width="5" height="3" /></g><rect x="4" y="4" width="1" height="1" fill="#FFE27A" /></svg>gharwali</div>
         {status !== 'done' && (
           <a href="#wl-form" className="wl-join-btn">join the waitlist →</a>
         )}
       </nav>
 
       <div className="wl-hero">
-        <span className="wl-kicker">something&apos;s cooking</span>
-        <h1 className="wl-h1">it all starts <em>over chai.</em></h1>
+        <h1 className="wl-cook">something&apos;s cooking</h1>
         <p className="wl-sub">Gharwali helps women in India find flatmates who live the way they do.</p>
       </div>
 
@@ -126,13 +128,11 @@ export default function WaitlistPage() {
         .wl-root{background:#FFFDF7;min-height:100vh;font-family:'Anek Latin',sans-serif;color:#2A1630}
         .wl-nav{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 24px;z-index:10;background:#FFFDF7}
         .wl-logo{display:flex;align-items:center;gap:8px;font-family:'Pixelify Sans';font-size:22px;font-weight:700;background:#FFF6E4;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:3px 10px 3px 6px}
-        .wl-dot{width:14px;height:14px;background:#F4A300;border:3px solid #C8175D;flex-shrink:0}
+        .wl-sun{flex-shrink:0;display:block}
         .wl-join-btn{font-weight:800;font-size:15px;background:#C8175D;color:#fff;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:8px 14px 6px;text-decoration:none}
         .wl-hero{text-align:center;padding:120px 24px 0;max-width:800px;margin:0 auto}
-        .wl-kicker{display:inline-block;font-family:'Pixelify Sans';font-size:13px;font-weight:700;background:#F4A300;border:2px solid #2A1630;padding:2px 10px;margin-bottom:16px}
-        .wl-h1{font-weight:800;font-size:clamp(36px,5vw,60px);line-height:1.1;letter-spacing:-.02em;margin:0 0 12px}
-        .wl-h1 em{font-style:normal;color:#C8175D}
-        .wl-sub{font-weight:500;font-size:18px;color:#5A4560;margin:0}
+        .wl-cook{display:inline-block;font-family:'Pixelify Sans',monospace;font-weight:700;font-size:clamp(34px,5vw,60px);line-height:1.05;background:#F4A300;border:4px solid #2A1630;box-shadow:6px 6px 0 #2A1630;padding:6px 20px 8px;margin:0 0 22px}
+                .wl-sub{font-weight:500;font-size:18px;color:#5A4560;margin:0}
         .wl-scene{position:relative;margin:calc(-0.22 * min(100vw,1444px)) auto 0;max-width:1444px}
         .wl-hero{position:relative;z-index:2}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
