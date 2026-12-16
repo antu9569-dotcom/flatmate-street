@@ -190,7 +190,11 @@ export default function Join() {
         ) : (
           <><div className="big">Under review</div><p>Thanks for signing up. We check every profile by hand. Come back to this page once you are approved, and your feed will be here.</p></>
         )}
-        <p style={{ marginTop: 24 }}><Link href="/">Back to home</Link></p>
+        <p style={{ marginTop: 24 }}>
+          <Link href="/">Back to home</Link>
+          <span style={{ margin: '0 8px' }}>·</span>
+          <a href="#" onClick={async e => { e.preventDefault(); await supabase!.auth.signOut(); location.reload(); }}>Sign out ({email})</a>
+        </p>
       </div></div>
     );
   }

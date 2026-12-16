@@ -59,7 +59,7 @@ export default function AppShell({ children }: { children: (me: Me) => ReactNode
   return (
     <div id="join">
       <div className="app">{children(me)}</div>
-      <nav className="tabs" aria-label="Main">{tab('/browse', 'Browse')}{tab('/chats', 'Chats')}</nav>
+      <nav className="tabs" aria-label="Main">{tab('/browse', 'Browse')}{tab('/chats', 'Chats')}{tab('/me', 'Profile')}</nav>
     </div>
   );
 }

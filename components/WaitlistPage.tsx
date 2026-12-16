@@ -74,10 +74,16 @@ export default function WaitlistPage() {
         <p className="wl-sub">Gharwali helps women in India find flatmates who live the way they do.</p>
       </div>
 
-      <div className="wl-scene">
-        <canvas ref={canvasRef} className="wl-canvas" />
-        <canvas ref={steamRef} className="wl-steam" />
-        <div className="wl-scroll">scroll ↓</div>
+      <div className="wl-stage">
+        <div className="wl-sticky">
+          <div className="wl-scene">
+            <canvas ref={canvasRef} className="wl-canvas" />
+            <canvas ref={steamRef} className="wl-steam" />
+          </div>
+        </div>
+        <section className="wl-step"><div className="wl-cap">new in town?<span>scroll ↓</span></div></section>
+        <section className="wl-step"><div className="wl-cap">not anymore...<span>keep scrolling ↓</span></div></section>
+        <section className="wl-step"><div className="wl-cap">...found my people.<span>almost there ↓</span></div></section>
       </div>
 
       <div id="wl-form" className="wl-thanks">
@@ -95,12 +101,16 @@ export default function WaitlistPage() {
         .wl-hero{text-align:center;padding:120px 24px 0;max-width:800px;margin:0 auto}
         .wl-cook{display:inline-block;font-family:'Pixelify Sans',monospace;font-weight:700;font-size:clamp(34px,5vw,60px);line-height:1.05;background:#F4A300;border:4px solid #2A1630;box-shadow:6px 6px 0 #2A1630;padding:6px 20px 8px;margin:0 0 22px}
                 .wl-sub{font-weight:500;font-size:18px;color:#5A4560;margin:0}
-        .wl-scene{position:relative;margin:calc(-0.22 * min(100vw,1444px)) auto 0;max-width:1444px}
         .wl-hero{position:relative;z-index:2}
+        .wl-stage{position:relative;margin-top:calc(-0.22 * min(100vw,1444px))}
+        .wl-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}
+        .wl-scene{position:relative;width:100%;max-width:1444px;margin:0 auto}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
         .wl-steam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-        .wl-scroll{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-family:'Anek Latin',Arial,sans-serif;font-weight:700;font-size:16px;letter-spacing:.04em;background:#2A1630;color:#fff;padding:5px 16px 5px;animation:wlbob 1.6s ease-in-out infinite}
-        @keyframes wlbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(5px)}}
+        .wl-step{height:100vh;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12vh;pointer-events:none}
+        .wl-cap{font-family:'Pixelify Sans',monospace;font-weight:700;font-size:clamp(28px,4.5vw,52px);background:#2A1630;color:#F4A300;padding:10px 24px 12px;border:4px solid #2A1630;box-shadow:6px 6px 0 #C8175D;text-align:center;line-height:1.1}
+        .wl-cap span{display:block;font-family:'Anek Latin',Arial,sans-serif;font-size:14px;color:#FFFDF7;margin-top:8px;letter-spacing:.06em;animation:wlbob 1.6s ease-in-out infinite}
+        @keyframes wlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
         .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
         .wl-input{font:600 17px 'Anek Latin';border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:14px 16px;background:#fff;color:#2A1630;outline:none}
         .wl-input:focus{box-shadow:5px 5px 0 #C8175D}
@@ -116,7 +126,9 @@ export default function WaitlistPage() {
         .wl-thanks-emoji{font-size:48px;display:block;margin-bottom:16px}
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
-        @media(max-width:640px){.wl-scroll{display:none}.wl-hero{padding-top:90px}}
+        html{scroll-snap-type:y proximity;scroll-behavior:smooth}
+        .wl-step{scroll-snap-align:center}
+        @media(max-width:640px){.wl-hero{padding-top:90px}.wl-cap{font-size:26px}}
       `}</style>
     </div>
   );
