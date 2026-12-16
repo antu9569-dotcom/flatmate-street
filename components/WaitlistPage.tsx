@@ -137,7 +137,7 @@ export default function WaitlistPage() {
         .wl-hero{position:relative;z-index:2}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
         .wl-steam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-        .wl-scroll{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-family:'Pixelify Sans',monospace;font-weight:700;font-size:15px;background:#2A1630;color:#fff;padding:5px 14px 4px;animation:wlbob 1.6s ease-in-out infinite}
+        .wl-scroll{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-family:'Anek Latin',Arial,sans-serif;font-weight:700;font-size:16px;letter-spacing:.04em;background:#2A1630;color:#fff;padding:5px 16px 5px;animation:wlbob 1.6s ease-in-out infinite}
         @keyframes wlbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(5px)}}
         .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
         .wl-input{font:600 17px 'Anek Latin';border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:14px 16px;background:#fff;color:#2A1630;outline:none}

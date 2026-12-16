@@ -349,10 +349,11 @@ const OFFICE={skin:'#A86B3C',skinS:'#8A522A',hair:'#1A1210',style:'long',top:'of
 window.drawChaiScene=function(cv,ov){
   cv.width=VW*S;cv.height=WH*S;c=cv.getContext('2d');c.setTransform(S,0,0,S,0,0);c.imageSmoothingEnabled=false;
   drawStatic();
-  ov.width=VW*S;ov.height=WH*S;const o=ov.getContext('2d');o.setTransform(S,0,0,S,0,0);o.imageSmoothingEnabled=false;
+  const DR=Math.min(2,window.devicePixelRatio||1);ov.width=VW*S*DR;ov.height=WH*S*DR;const o=ov.getContext('2d');o.setTransform(S*DR,0,0,S*DR,0,0);o.imageSmoothingEnabled=false;
   const oR=(x,y,w,h,col)=>{o.fillStyle=col;o.fillRect(x,y,w,h)};
   const oO=(x,y,w,h,col)=>{oR(x-.5,y-.5,w+1,h+1,INK);oR(x,y,w,h,col)};
-  function banner(cx,y,s,col,k){o.save();o.translate(cx,y);o.scale(k,k);o.translate(-cx,-y);const w=kTw(s)+6;oO(cx-w/2,y,w,8,'#FFFFFF');kTxt(o,cx-w/2+3,y+1.5,s,col);oR(cx-1,y+8.5,2,1,INK);oR(cx-.5,y+9.5,1,1,INK);o.restore()}
+  const BK=()=>ov.clientWidth&&ov.clientWidth<700?1.05:.8;
+  function banner(cx,y,s,col,k){o.save();o.translate(cx,y);o.scale(k,k);o.translate(-cx,-y);o.font='700 5.4px "Anek Latin", "Arial Black", Arial, sans-serif';o.textBaseline='middle';o.textAlign='center';const w=Math.ceil(o.measureText(s).width)+6;oO(cx-w/2,y,w,8,'#FFFFFF');o.fillStyle=col;o.fillText(s,cx,y+4.4);oR(cx-1,y+8.5,2,1,INK);oR(cx-.5,y+9.5,1,1,INK);o.restore()}
   const U=.62;
   // the four customers: [x, look, flipped, sip offset in seconds]
   const GIRLS=[[CX-63,G1,false,0],[CX-48,G2,false,2.6],[CX+29,OFFICE,true,1.3],[CX+46,G4,true,3.9]].map(([x,op,fl,off])=>({x,fl,off,hold:ladyCanvas(op),sip:ladyCanvas({...op,sip:1})}));
@@ -362,13 +363,13 @@ window.drawChaiScene=function(cv,ov){
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
   const ASK=[80,50,'NEW IN TOWN?',INK], A1=[44,61,'NOT ANYMORE...','#C8175D'], A2=[148,61,'...FOUND MY PEOPLE.','#C8175D'];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(RM){GIRLS.forEach(g=>girl(g,false));banner(...ASK,.7);banner(...A1,.7);banner(...A2,.7);return()=>{}}
+  if(RM){GIRLS.forEach(g=>girl(g,false));banner(...ASK,BK());banner(...A1,BK());banner(...A2,BK());return()=>{}}
   // the conversation follows the scroll: vendor asks, then "both...", then "...like us."
   const docEl=document.documentElement;
   function stage(sec){const M=docEl.scrollHeight-innerHeight;if(M<30)return sec<.6?0:sec<1.6?1:sec<2.4?2:3;
     const y=scrollY,t1=Math.min(90,M*.4),t2=Math.min(180,M*.75);return y>=t2?3:y>=t1?2:y>=8?1:0}
   const shown=[-1,-1,-1];
-  const popK=d=>d<.08?.6:d<.16?.78:.7;
+  const popK=d=>BK()*(d<.08?.86:d<.16?1.1:1);
   let puffs=[],raf=0;const t0=performance.now(),SIP=5.2;
   function frame(now){
     const sec=(now-t0)/1000;
