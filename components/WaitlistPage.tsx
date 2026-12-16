@@ -12,6 +12,9 @@ const CITIES = [
 
 export default function WaitlistPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const steamRef = useRef<HTMLCanvasElement>(null);
+  const bubLRef = useRef<HTMLDivElement>(null);
+  const bubRRef = useRef<HTMLDivElement>(null);
   const [city, setCity] = useState('');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -255,6 +258,53 @@ export default function WaitlistPage() {
     woman(CX - 38, 'sari', WPx('#1A1210', '#8D5524', '#0B5D5E', { b: '#F4A300' }), false, true);
     woman(CX + 28, 'worker', WPx('#1A1210', '#A86B3C', '#FFD23F', { w: '#fff', b: '#C8175D' }), true, true);
     woman(CX + 40, 'woman', WPx('#3A2214', '#E0AC69', '#9B5DE5', { d: '#F4A300', l: '#fff' }), true, true);
+
+    // ── meaningful animation: rising chai steam + the conversation ──
+    const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const x0 = SX - 42, cy2 = GR - 34;
+    let raf = 0; let convoTimer: ReturnType<typeof setInterval> | undefined;
+    const sv = steamRef.current;
+    if (sv) {
+      sv.width = VW * S; sv.height = WH * S;
+      const mc = sv.getContext('2d')!;
+      mc.setTransform(S, 0, 0, S, 0, 0); (mc as any).imageSmoothingEnabled = false;
+      const SRC = [
+        { x: x0 + 28, y: cy2 - 24, r: 1.1, rate: .10 },
+        { x: x0 + 30, y: cy2 - 15, r: .8, rate: .05 },
+        { x: x0 + 73, y: cy2 - 7, r: .5, rate: .04 },
+        { x: x0 + 75.6, y: cy2 - 7, r: .5, rate: .04 },
+        { x: x0 + 78.2, y: cy2 - 7, r: .5, rate: .04 },
+        { x: x0 + 80.8, y: cy2 - 7, r: .5, rate: .04 },
+      ];
+      let puffs: { x: number; y: number; r0: number; life: number; max: number; ph: number; sp: number }[] = [];
+      const step = () => {
+        mc.clearRect(0, 0, VW, WH);
+        for (const s of SRC) if (Math.random() < s.rate && puffs.length < 70)
+          puffs.push({ x: s.x + (Math.random() - .5), y: s.y, r0: s.r, life: 0, max: 36 + Math.random() * 24, ph: Math.random() * 6.28, sp: .18 + Math.random() * .12 });
+        for (const p of puffs) { p.life++; p.y -= p.sp; }
+        puffs = puffs.filter(p => p.life < p.max);
+        for (const p of puffs) {
+          const t = p.life / p.max;
+          const a = (t < .25 ? t / .25 : 1 - (t - .25) / .75) * .30;
+          const r = p.r0 + t * 2.6;
+          const wob = Math.sin(p.ph + t * 5) * (.8 + t * 1.6);
+          mc.fillStyle = `rgba(150,150,165,${a.toFixed(3)})`;
+          mc.beginPath(); mc.arc(p.x + wob, p.y, r, 0, 6.283); mc.fill();
+        }
+        raf = requestAnimationFrame(step);
+      };
+      if (!RM) raf = requestAnimationFrame(step);
+    }
+    const bL = bubLRef.current, bR = bubRRef.current;
+    const play = () => {
+      if (!bL || !bR) return;
+      bL.classList.remove('show'); bR.classList.remove('show');
+      setTimeout(() => bL.classList.add('show'), 350);
+      setTimeout(() => bR.classList.add('show'), 1250);
+    };
+    if (RM) { bL?.classList.add('show'); bR?.classList.add('show'); }
+    else { play(); convoTimer = setInterval(play, 6500); }
+    return () => { cancelAnimationFrame(raf); if (convoTimer) clearInterval(convoTimer); };
   }, []);
 
   /* ── form submission ── */
@@ -296,9 +346,10 @@ export default function WaitlistPage() {
 
       <div className="wl-scene">
         <canvas ref={canvasRef} className="wl-canvas" />
-        {/* speech bubbles in readable HTML */}
-        <div className="wl-bub wl-bub-l">I&apos;m up at 6 for yoga every day.</div>
-        <div className="wl-bub wl-bub-r">Same! We&apos;d be perfect <strong>gharwalis.</strong></div>
+        <canvas ref={steamRef} className="wl-steam" />
+        <div ref={bubLRef} className="wl-bub wl-bub-l">UP AT 6 TOO?</div>
+        <div ref={bubRRef} className="wl-bub wl-bub-r">ME TOO! <strong>FLATMATES?</strong></div>
+        <div className="wl-scroll">scroll ↓</div>
       </div>
 
       {status === 'done' ? (
@@ -356,11 +407,15 @@ export default function WaitlistPage() {
         .wl-sub{font-weight:500;font-size:18px;color:#5A4560;margin:0}
         .wl-scene{position:relative;margin:40px auto 0;max-width:1444px}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
-        .wl-bub{position:absolute;font-weight:700;font-size:clamp(14px,1.4vw,20px);line-height:1.3;background:#fff;border:3px solid #2A1630;box-shadow:4px 4px 0 #2A1630;padding:10px 14px 8px;max-width:220px}
-        .wl-bub::after{content:'';position:absolute;bottom:-12px;width:14px;height:14px;background:#fff;border-right:3px solid #2A1630;border-bottom:3px solid #2A1630;transform:rotate(45deg)}
-        .wl-bub-l{left:17%;top:52%;transform:rotate(-2deg)}.wl-bub-l::after{left:60px}
-        .wl-bub-r{right:17%;top:52%;transform:rotate(2deg)}.wl-bub-r::after{right:60px}
+        .wl-steam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+        .wl-bub{position:absolute;font-family:'Pixelify Sans',monospace;font-weight:700;font-size:clamp(14px,1.9vw,30px);letter-spacing:.03em;line-height:1;background:#fff;border:3px solid #2A1630;box-shadow:5px 5px 0 #2A1630;padding:9px 16px 7px;white-space:nowrap;opacity:0;transform:translateY(8px);transition:opacity .2s steps(3),transform .2s steps(3)}
+        .wl-bub.show{opacity:1;transform:translateY(0)}
+        .wl-bub::after{content:'';position:absolute;bottom:-11px;width:13px;height:13px;background:#fff;border-right:3px solid #2A1630;border-bottom:3px solid #2A1630;transform:rotate(45deg)}
+        .wl-bub-l{left:11%;top:46%;color:#2A1630}.wl-bub-l::after{left:34px}
+        .wl-bub-r{right:11%;top:46%;color:#2A1630}.wl-bub-r::after{right:34px}
         .wl-bub-r strong{color:#C8175D}
+        .wl-scroll{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font-family:'Pixelify Sans',monospace;font-weight:700;font-size:15px;background:#2A1630;color:#fff;padding:5px 14px 4px;animation:wlbob 1.6s ease-in-out infinite}
+        @keyframes wlbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(5px)}}
         .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
         .wl-input{font:600 17px 'Anek Latin';border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:14px 16px;background:#fff;color:#2A1630;outline:none}
         .wl-input:focus{box-shadow:5px 5px 0 #C8175D}
@@ -376,7 +431,8 @@ export default function WaitlistPage() {
         .wl-thanks-emoji{font-size:48px;display:block;margin-bottom:16px}
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
-        @media(max-width:640px){.wl-bub{display:none}.wl-hero{padding-top:90px}}
+        @media(max-width:640px){.wl-bub{font-size:13px;padding:5px 9px 4px}.wl-hero{padding-top:90px}}
+        @media(prefers-reduced-motion:reduce){.wl-scroll{animation:none}.wl-bub{opacity:1;transform:none;transition:none}}
       `}</style>
     </div>
   );
