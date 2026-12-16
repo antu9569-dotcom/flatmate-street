@@ -52,7 +52,7 @@ function Browse({ me }: { me: Me }) {
     <div className="center" style={{ padding: '40px 0' }}>
       <h2 style={{ fontSize: 32 }}>That&rsquo;s everyone for now</h2>
       {sent?.id && <p>Message sent to {sent.name}. <Link href={`/chats/${sent.id}`}>Open the chat</Link></p>}
-      <p>New women join every day. Check back soon, or invite a friend from your waitlist page.</p>
+      <p>You have seen every approved woman in your city. Check back soon.</p>
     </div>
   );
 
