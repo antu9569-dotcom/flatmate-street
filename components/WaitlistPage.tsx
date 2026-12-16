@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { createClient } from '@supabase/supabase-js';
 
 const CITIES = [
   { key: 'mumbai', label: 'Mumbai' },
@@ -18,6 +17,7 @@ export default function WaitlistPage() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [err, setErr] = useState('');
+  const [emailed, setEmailed] = useState(false);
 
   /* ── draw the chai stall scene (public/chai-scene.js: detailed ladies, steam, pixel banners) ── */
   useEffect(() => {
@@ -45,15 +45,15 @@ export default function WaitlistPage() {
     if (!city) { setErr('Please pick your city.'); return; }
     setStatus('loading'); setErr('');
     try {
-      const sb = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL!,
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-      );
-      const { error } = await sb.from('early_waitlist').insert({ name: name.trim(), email: email.trim().toLowerCase(), city });
-      if (error) {
-        if (error.code === '23505') { setErr("You're already on the list! 🎉"); setStatus('done'); return; }
-        throw error;
-      }
+      const res = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase(), city }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (out.status === 'already') { setErr("You're already on the list! 🎉"); setStatus('done'); return; }
+      if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+      setEmailed(!!out.emailed);
       setStatus('done');
     } catch (ex) {
       console.error('waitlist insert failed', ex);
@@ -86,7 +86,7 @@ export default function WaitlistPage() {
         <div id="wl-form" className="wl-thanks">
           <span className="wl-thanks-emoji">🧡</span>
           <h2>You&apos;re on the list!</h2>
-          <p>We&apos;ll let you know as soon as matching opens in your city.</p>
+          <p>{emailed ? 'We just sent a confirmation to your inbox (check spam too). ' : ''}We&apos;ll let you know as soon as Gharwali opens in your city.</p>
         </div>
       ) : (
         <form id="wl-form" className="wl-form" onSubmit={submit}>

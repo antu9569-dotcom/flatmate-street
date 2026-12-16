@@ -5,7 +5,7 @@ import AppShell, { Me } from '@/components/AppShell';
 import { supabase } from '@/lib/supabase';
 import { loadMedia } from '@/lib/profile';
 
-// Her matches, newest first, with the last message.
+// Her chats, newest first, with the last message.
 
 type Row = { id: number; name: string; photo?: string; last?: string; at: string };
 
@@ -37,12 +37,12 @@ function Chats({ me }: { me: Me }) {
   return (
     <>
       <h2 style={{ fontSize: 32, marginBottom: 12 }}>Chats</h2>
-      {!rows.length && <p>No matches yet. When someone you liked likes you back, your chat shows up here.</p>}
+      {!rows.length && <p>No chats yet. Message someone from Browse, or wait for someone to message you.</p>}
       <div className="likelist">
         {rows.map(r => (
           <Link key={r.id} className="likerow" href={`/chats/${r.id}`}>
             <span className="av">{r.photo && <img src={r.photo} alt="" />}</span>
-            <span><b>{r.name}</b><br />{r.last ? r.last.slice(0, 60) : <em>New match. Say hi!</em>}</span>
+            <span><b>{r.name}</b><br />{r.last ? r.last.slice(0, 60) : <em>Say hi!</em>}</span>
           </Link>
         ))}
       </div>

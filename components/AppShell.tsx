@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase';
 import { Profile } from '@/lib/profile';
 
 // Wraps the pages used once an area is open: checks she is signed in, approved and in an open area,
-// then shows the page with a bottom bar (Browse, Likes you, Chats).
+// then shows the page with a bottom bar (Browse, Chats).
 
 export type Me = { id: string; profile: Profile; areaName: string; city: string; areas: Record<string, string> };
 
@@ -44,7 +44,7 @@ export default function AppShell({ children }: { children: (me: Me) => ReactNode
       loading: 'Loading',
       out: 'Sign in or join first.',
       pending: 'Your selfie is still being checked. We will let you in as soon as it is approved.',
-      closed: `Matching has not opened in ${areaName} yet. Invite friends to open it sooner.`,
+      closed: `Gharwali has not opened in ${areaName} yet. Invite friends to open it sooner.`,
     }[gate as 'loading' | 'out' | 'pending' | 'closed'];
     return (
       <div id="join"><div className="center">
@@ -60,7 +60,7 @@ export default function AppShell({ children }: { children: (me: Me) => ReactNode
   return (
     <div id="join">
       <div className="app">{children(me)}</div>
-      <nav className="tabs" aria-label="Main">{tab('/browse', 'Browse')}{tab('/likes', 'Likes you')}{tab('/chats', 'Chats')}</nav>
+      <nav className="tabs" aria-label="Main">{tab('/browse', 'Browse')}{tab('/chats', 'Chats')}</nav>
     </div>
   );
 }

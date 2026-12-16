@@ -47,6 +47,8 @@ export default function Join() {
 
   useEffect(() => {
     setCity(savedCity());
+    const ref = new URLSearchParams(location.search).get('ref');
+    if (ref) try { localStorage.setItem('flatmate-ref', ref); } catch {}
     if (!supabase) { setStep(0); return; }
     supabase.from('areas').select('key,city,name').order('name').then(({ data }) => setAreas(data || []));
     supabase.auth.getSession().then(async ({ data }) => {
@@ -160,17 +162,17 @@ export default function Join() {
   if (step === -1) return <div id="join"><div className="center">Loading</div></div>;
 
   if (step === 99 && wait) {
-    const link = `${location.origin}/?ref=${wait.invite_code}`;
+    const link = `${location.origin}/join?ref=${wait.invite_code}`;
     return (
       <div id="join"><div className="center">
         <p className="grp">{wait.area_name}, {CITY_NAMES[wait.city] || wait.city}</p>
         {wait.is_open ? (
-          <><div className="big">You are in.</div><p>Matching is open in your area. Once your selfie is approved you can start.</p>
+          <><div className="big">You are in.</div><p>{wait.area_name} is open. Browse women in your city and message anyone you would like to live with.</p>
             <Link className="btn" href="/browse">Start browsing</Link></>
         ) : (
           <>
             <div className="big">#{wait.position}</div>
-            <p>in line in {wait.area_name}. Matching opens here at {wait.target} verified women. {wait.total} have joined so far.</p>
+            <p>in line in {wait.area_name}. Gharwali opens here at {wait.target} verified women. {wait.total} have joined so far.</p>
             <div className="prog" style={{ margin: '12px 0 20px' }}><i style={{ width: `${Math.min(100, (wait.total / wait.target) * 100)}%` }} /></div>
           </>
         )}

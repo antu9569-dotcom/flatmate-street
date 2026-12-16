@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 
-// Review page for admins: compare each live selfie with her photos, approve or reject, and open areas.
+// Review page for admins: selfies are approved as soon as the live check passes. Spot-check each one
+// against her photos here: Looks right keeps her, Reject removes her from browse until she retries.
 // Sign in on /join first with an email that is listed in the admins table (see README).
 
 type Pending = { user_id: string; selfie_submitted_at: string; name: string; age: number; area: string; selfie?: string; photos: string[] };
@@ -16,7 +17,7 @@ export default function Admin() {
 
   async function load() {
     const sb = supabase!;
-    const { data: v } = await sb.from('verifications').select('user_id,selfie_submitted_at').eq('selfie_status', 'pending').order('selfie_submitted_at');
+    const { data: v } = await sb.from('verifications').select('user_id,selfie_submitted_at').in('selfie_status', ['pending', 'approved']).is('reviewed_by', null).order('selfie_submitted_at', { ascending: false });
     const ids = (v || []).map(r => r.user_id);
     const { data: profs } = ids.length ? await sb.from('profiles').select('id,first_name,age,area_key,photo_count').in('id', ids) : { data: [] as any[] };
     const list: Pending[] = [];
@@ -65,8 +66,8 @@ export default function Admin() {
 
   return (
     <div id="join"><div className="app" style={{ maxWidth: 900 }}>
-      <h2 style={{ fontSize: 32, marginBottom: 12 }}>Selfies to check ({pending.length})</h2>
-      <p className="tip">Approve only if the live selfie is clearly the same woman as the photos. When unsure, reject; she can try again.</p>
+      <h2 style={{ fontSize: 32, marginBottom: 12 }}>Selfies to spot-check ({pending.length})</h2>
+      <p className="tip">Everyone here passed the live check and is already visible. Reject anyone whose selfie is not clearly the same woman as her photos; she can try again.</p>
       {pending.map(p => (
         <div key={p.user_id} className="pr">
           <div className="grp">{p.name}, {p.age} &middot; {p.area}</div>
@@ -75,7 +76,7 @@ export default function Admin() {
             {p.photos.map((u, i) => <img key={i} src={u} alt={`Photo ${i + 1}`} style={{ height: 180, border: '3px solid var(--ink)' }} />)}
           </div>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="btn" onClick={() => review(p.user_id, 'approved')}>Approve</button>
+            <button className="btn" onClick={() => review(p.user_id, 'approved')}>Looks right</button>
             <button className="btn ghost" onClick={() => review(p.user_id, 'rejected')}>Reject</button>
           </div>
         </div>

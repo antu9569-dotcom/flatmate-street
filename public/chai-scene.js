@@ -360,7 +360,7 @@ window.drawChaiScene=function(cv,ov){
   const gY=GR-32.5*U, gx=(x,flip)=>flip?x+(LW-15.5)*U:x+15.5*U;
   const SX=CX-4,x0=SX-42,cy=GR-34,T=(x,y)=>[SX+(x-SX)*K,GR+(y-GR)*K];
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
-  const ASK=[80,50,'ADRAK OR ELAICHI?',INK], A1=[44,61,'BOTH...','#C8175D'], A2=[148,61,'...LIKE US.','#C8175D'];
+  const ASK=[80,50,'NEW IN TOWN?',INK], A1=[44,61,'NOT ANYMORE...','#C8175D'], A2=[148,61,'...FOUND MY PEOPLE.','#C8175D'];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(RM){GIRLS.forEach(g=>girl(g,false));banner(...ASK,.7);banner(...A1,.7);banner(...A2,.7);return()=>{}}
   // the conversation follows the scroll: vendor asks, then "both...", then "...like us."
