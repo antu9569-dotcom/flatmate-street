@@ -2,7 +2,7 @@
 import { ReactNode } from 'react';
 import { Profile, Media, NOT_SAY, flatLine, rupees } from '@/lib/profile';
 
-// One profile, Hinge-style: photos and prompts take turns, each with its own like button.
+// One profile, Hinge-style: photos and prompts take turns, each with its own message button.
 // Order: photo 1, vitals, flat line, prompt 1, photo 2, basics, prompt 2, photo 3, likes, prompt 3, more photos, room.
 
 type Props = {
@@ -12,8 +12,8 @@ type Props = {
   highlight?: string; // e.g. 'prompt:1' to mark what was liked
 };
 
-const Heart = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.9 4.2 7.3C19.5 16.4 12 21 12 21z" fill="currentColor" /></svg>
+const Bubble = () => (
+  <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H9l-5 4V4z" fill="currentColor" /></svg>
 );
 
 export default function ProfileCard({ p, media, areaName, cityName, onLike, onHide, highlight }: Props) {
@@ -21,7 +21,7 @@ export default function ProfileCard({ p, media, areaName, cityName, onLike, onHi
   const vitals = Object.entries(p.vitals || {}).filter(([, v]) => v && v !== NOT_SAY);
 
   const like = (target: string, label: string) => onLike && (
-    <button className="like" aria-label={`Like ${label}`} onClick={() => onLike(target, label)}><Heart /></button>
+    <button className="like" aria-label={`Message about ${label}`} onClick={() => onLike(target, label)}><Bubble /></button>
   );
   const ring = (target: string) => (highlight === target ? { outline: '4px solid var(--rani)', outlineOffset: 3 } : undefined);
 
@@ -79,6 +79,8 @@ export default function ProfileCard({ p, media, areaName, cityName, onLike, onHi
           {media.room.map((u, i) => <div className="pic" key={u} style={{ aspectRatio: '4/3' }}><img src={u} alt={`Room photo ${i + 1}`} /></div>)}
         </div>
       )}
+
+      {onLike && <button className="btn" style={{ width: '100%' }} onClick={() => onLike('profile', 'profile')}>Message {p.first_name}</button>}
 
       {onHide && <button className="hide" onClick={onHide}>Hide or report {p.first_name}</button>}
     </div>
