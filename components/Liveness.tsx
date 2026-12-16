@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // A free live selfie check that runs in the browser with Google's open-source face tracker (MediaPipe).
 // She follows three random prompts (blink, turn left, turn right, smile). When all pass, one clear
-// front-facing frame is captured and handed back for upload. An admin then compares it with her photos.
+// front-facing frame and a short video of the whole check are handed back for upload. An admin reviews both.
 // It stops a photo held up to the camera; it is weaker than paid services against replayed videos.
 
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm';
@@ -18,7 +18,7 @@ function pick(): Challenge[] {
   return all.slice(0, 3);
 }
 
-export default function Liveness({ onPass }: { onPass: (frame: Blob) => void }) {
+export default function Liveness({ onPass }: { onPass: (frame: Blob, clip: Blob | null) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [msg, setMsg] = useState('Ready when you are');
   const [running, setRunning] = useState(false);
@@ -39,6 +39,19 @@ export default function Liveness({ onPass }: { onPass: (frame: Blob) => void }) 
     }
     const v = video.current!;
     v.srcObject = stream;
+    // Record the whole check so a person can watch it during review.
+    let rec: MediaRecorder | null = null;
+    const chunks: Blob[] = [];
+    if (typeof MediaRecorder !== 'undefined') {
+      const type = ['video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+      try { rec = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 600_000 }); } catch { rec = null; }
+      if (rec) { rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); }; rec.start(1000); }
+    }
+    const finishClip = () => new Promise<Blob | null>(res => {
+      if (!rec || rec.state === 'inactive') return res(chunks.length ? new Blob(chunks, { type: rec?.mimeType || 'video/webm' }) : null);
+      rec.onstop = () => res(chunks.length ? new Blob(chunks, { type: rec!.mimeType || 'video/webm' }) : null);
+      rec.stop();
+    });
     await v.play();
     setMsg('Loading the face check');
     const { FaceLandmarker, FilesetResolver } = await import('@mediapipe/tasks-vision');
@@ -54,7 +67,7 @@ export default function Liveness({ onPass }: { onPass: (frame: Blob) => void }) 
     let step = 0, hold = 0, blinks = 0, eyesWereClosed = false, lostSince = 0, raf = 0;
     const started = performance.now();
     let stopped = false;
-    const stop = () => { stopped = true; cancelAnimationFrame(raf); stream.getTracks().forEach(t => t.stop()); lm.close(); };
+    const stop = () => { stopped = true; cancelAnimationFrame(raf); if (rec && rec.state !== 'inactive') rec.stop(); stream.getTracks().forEach(t => t.stop()); lm.close(); };
     stopRef.current = stop;
     setMsg(SAY[steps[0]]);
 
@@ -101,10 +114,13 @@ export default function Liveness({ onPass }: { onPass: (frame: Blob) => void }) 
           const c = document.createElement('canvas');
           c.width = v.videoWidth; c.height = v.videoHeight;
           c.getContext('2d')!.drawImage(v, 0, 0);
-          stop();
+          stopped = true;
           setMsg('Checked');
-          setRunning(false);
-          c.toBlob(b => b && onPass(b), 'image/jpeg', 0.9);
+          finishClip().then(clip => {
+            stop();
+            setRunning(false);
+            c.toBlob(b => b && onPass(b, clip), 'image/jpeg', 0.9);
+          });
           return;
         }
       } else hold = 0;

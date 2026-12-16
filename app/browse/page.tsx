@@ -63,7 +63,7 @@ function Browse({ me }: { me: Me }) {
           Message sent to {sent.name}. {sent.id && <Link href={`/chats/${sent.id}`}>Open the chat</Link>}
         </p>
       )}
-      <ProfileCard p={p} media={media} areaName={me.areas[p.area_key] || ''} cityName={CITY_NAMES[me.city] || me.city}
+      <ProfileCard p={p} media={media} areaName={p.area_text || me.areas[p.area_key] || ''} cityName={CITY_NAMES[me.city] || me.city}
         onLike={(target, label) => setLiking({ target, label })} onHide={() => setHiding(true)} />
       <button className="pass" aria-label={`Pass on ${p.first_name}`} onClick={pass}>&times;</button>
       {liking && <LikeSheet label={liking.label} name={p.first_name} onSend={sendLike} onClose={() => setLiking(null)} />}

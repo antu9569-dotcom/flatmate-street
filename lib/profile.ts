@@ -48,7 +48,7 @@ export const HOME_PROMPTS = [...PROMPT_GROUPS['Living with me'], ...PROMPT_GROUP
 export type Prompt = { q: string; a: string };
 export type Room = { rent?: number; deposit?: number; furnished?: string; bhk?: string };
 export type Profile = {
-  id: string; first_name: string; age: number; area_key: string; role?: string; looking?: string; budget?: number | null;
+  id: string; first_name: string; age: number; area_key: string; area_text?: string | null; role?: string; looking?: string; budget?: number | null;
   move_month?: string | null; vitals: Record<string, string>; likes: string[]; prompts: Prompt[]; photo_count: number;
   job?: string | null; hometown?: string | null; languages?: string[]; room?: Room | null; room_photo_count?: number;
 };

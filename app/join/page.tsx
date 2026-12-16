@@ -35,12 +35,13 @@ export default function Join() {
   const [uid, setUid] = useState('');
   const [city, setCity] = useState('mumbai');
   const [areas, setAreas] = useState<Area[]>([]);
-  const [b, setB] = useState({ first_name: '', age: '', area_key: '', role: 'Working professional', looking: 'Either', budget: '', move_month: '', phone: '', job: '', hometown: '' });
+  const [b, setB] = useState({ first_name: '', age: '', area_key: '', area_text: '', role: 'Working professional', looking: 'Either', budget: '', move_month: '', phone: '', social: '', job: '', hometown: '' });
   const [langs, setLangs] = useState<string[]>(['English']);
   const [photos, setPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [room, setRoom] = useState({ bhk: '2BHK', furnished: 'Semi-furnished', rent: '', deposit: '' });
   const [roomPhotos, setRoomPhotos] = useState<{ blob: Blob; url: string }[]>([]);
   const [selfie, setSelfie] = useState<Blob | null>(null);
+  const [clip, setClip] = useState<Blob | null>(null);
   const [vitals, setVitals] = useState<Record<string, string>>({});
   const [likes, setLikes] = useState<string[]>([]);
   const [prompts, setPrompts] = useState<Prompt[]>(FIRST_PROMPTS);
@@ -70,7 +71,10 @@ export default function Join() {
   }, []);
 
   const cityAreas = useMemo(() => areas.filter(a => a.city === city), [areas, city]);
-  const areaName = cityAreas.find(a => a.key === b.area_key)?.name || '';
+  // She types her area; a known one maps to its key, anything else goes in her city's "other areas" group.
+  const typedArea = b.area_text.trim();
+  const areaKey = typedArea ? (cityAreas.find(a => a.name.toLowerCase() === typedArea.toLowerCase())?.key || `${city}-other`) : '';
+  const areaName = typedArea;
 
   async function loadWaitlist() {
     const { data } = await supabase!.rpc('my_waitlist');
@@ -118,22 +122,27 @@ export default function Join() {
     for (let i = 0; i < photos.length; i++) await up('photos', `${i + 1}.jpg`, photos[i].blob);
     if (hasRoom) for (let i = 0; i < roomPhotos.length; i++) await up('photos', `room-${i + 1}.jpg`, roomPhotos[i].blob);
     await up('selfies', 'selfie.jpg', selfie!);
+    if (clip) {
+      const { error } = await sb.storage.from('selfies').upload(`${uid}/check.${clip.type.includes('mp4') ? 'mp4' : 'webm'}`, clip, { upsert: true, contentType: clip.type || 'video/webm' });
+      if (error) throw error;
+    }
     // 2. Profile and private details.
     const p = await sb.from('profiles').upsert({
-      id: uid, first_name: b.first_name.trim(), age: +b.age, area_key: b.area_key, role: b.role, looking: b.looking,
+      id: uid, first_name: b.first_name.trim(), age: +b.age, area_key: areaKey, area_text: typedArea, role: b.role, looking: b.looking,
       budget: b.budget ? +b.budget : null, move_month: b.move_month || null, vitals, likes,
       prompts: prompts.filter(x => x.a.trim()), photo_count: photos.length,
       job: b.job.trim() || null, hometown: b.hometown.trim() || null, languages: langs,
       room: roomData, room_photo_count: hasRoom ? roomPhotos.length : 0,
     });
     if (p.error) throw p.error;
-    if (b.phone) await sb.from('private_details').upsert({ user_id: uid, phone: b.phone });
+    const pd = await sb.from('private_details').upsert({ user_id: uid, phone: b.phone || null, social: b.social.trim() });
+    if (pd.error) throw pd.error;
     // 3. Selfie goes to review, then she joins the waitlist for her area.
     const v = await sb.rpc('submit_selfie');
     if (v.error) throw v.error;
     let ref: string | null = null;
     try { ref = localStorage.getItem('flatmate-ref'); } catch {}
-    const w = await sb.from('waitlist').insert({ user_id: uid, area_key: b.area_key, referred_by: ref });
+    const w = await sb.from('waitlist').insert({ user_id: uid, area_key: areaKey, referred_by: ref });
     if (w.error && w.error.code !== '23505') throw w.error;
     await loadWaitlist();
   });
@@ -142,7 +151,7 @@ export default function Join() {
   const ok = [
     /^\S+@\S+\.\S+$/.test(email),
     /^\d{6,8}$/.test(code.trim()),
-    b.first_name.trim() && +b.age >= 18 && +b.age <= 80 && b.area_key,
+    b.first_name.trim() && +b.age >= 18 && +b.age <= 80 && typedArea.length >= 2 && b.social.trim().length >= 5,
     photos.length >= 3,
     !hasRoom || (+room.rent > 0),
     !!selfie,
@@ -212,7 +221,7 @@ export default function Join() {
   );
 
   const preview: Profile = {
-    id: uid, first_name: b.first_name, age: +b.age, area_key: b.area_key, role: b.role, looking: b.looking,
+    id: uid, first_name: b.first_name, age: +b.age, area_key: areaKey, area_text: typedArea, role: b.role, looking: b.looking,
     budget: b.budget ? +b.budget : null, move_month: b.move_month, vitals, likes, prompts: answered, photo_count: photos.length,
     job: b.job, hometown: b.hometown, languages: langs, room: roomData, room_photo_count: roomPhotos.length,
   };
@@ -265,15 +274,13 @@ export default function Join() {
             <label>First name<input value={b.first_name} onChange={e => setB({ ...b, first_name: e.target.value })} /></label>
             <label>Age<input inputMode="numeric" value={b.age} onChange={e => setB({ ...b, age: e.target.value.replace(/\D/g, '') })} /></label>
             <label>City
-              <select value={city} onChange={e => { setCity(e.target.value); setB({ ...b, area_key: '' }); }}>
+              <select value={city} onChange={e => { setCity(e.target.value); setB({ ...b, area_text: '' }); }}>
                 {Object.entries(CITY_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
               </select>
             </label>
             <label>Area
-              <select value={b.area_key} onChange={e => setB({ ...b, area_key: e.target.value })}>
-                <option value="">Pick one</option>
-                {cityAreas.map(a => <option key={a.key} value={a.key}>{a.name}</option>)}
-              </select>
+              <input list="area-list" placeholder="e.g. Bandra, Saket, Koramangala" maxLength={60} value={b.area_text} onChange={e => setB({ ...b, area_text: e.target.value })} />
+              <datalist id="area-list">{cityAreas.map(a => <option key={a.key} value={a.name} />)}</datalist>
             </label>
             <div className="grp">I am a</div>
             <div className="chips">{['Working professional', 'Student'].map(r => chip(b.role === r, r, () => setB({ ...b, role: r })))}</div>
@@ -285,6 +292,7 @@ export default function Join() {
             <div className="chips">{['A flatmate for my flat', 'A flat with a flatmate', 'Either'].map(r => chip(b.looking === r, r, () => setB({ ...b, looking: r })))}</div>
             {!hasRoom && <label>Monthly rent budget (Rs, optional)<input inputMode="numeric" value={b.budget} onChange={e => setB({ ...b, budget: e.target.value.replace(/\D/g, '') })} /></label>}
             <label>Moving in (optional)<input type="month" value={b.move_month} onChange={e => setB({ ...b, move_month: e.target.value })} /></label>
+            <label>Your Instagram or LinkedIn link (only our team sees this, to check you are a real woman)<input type="url" inputMode="url" placeholder="instagram.com/yourname" value={b.social} onChange={e => setB({ ...b, social: e.target.value })} /></label>
             <label>Phone (optional, never shown)<input type="tel" autoComplete="tel" value={b.phone} onChange={e => setB({ ...b, phone: e.target.value })} /></label>
           </>}
 
@@ -310,7 +318,7 @@ export default function Join() {
           {step === 5 && <>
             <h2>Quick live selfie</h2>
             <p>Follow three quick moves so we know you are real. This shows you are a real person. The frame is never shown on your profile.</p>
-            {selfie ? <div className="tip"><b>Done.</b> You are verified. Next, build your profile.</div> : <Liveness onPass={setSelfie} />}
+            {selfie ? <div className="tip"><b>Done.</b> Next, build your profile. Our team reviews every new profile before other women can see it.</div> : <Liveness onPass={(f, c) => { setSelfie(f); setClip(c); }} />}
           </>}
 
           {step === 6 && <>

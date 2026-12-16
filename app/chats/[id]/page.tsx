@@ -73,7 +73,7 @@ function Chat({ me }: { me: Me }) {
         <div className="sheet" role="dialog" aria-modal="true" aria-label={`${name}'s profile`}>
           <div className="in" style={{ maxHeight: '90vh', overflowY: 'auto' }}>
             <button className="btn ghost" style={{ marginBottom: 10 }} onClick={() => setShowProf(false)}>Back to chat</button>
-            <ProfileCard p={prof} media={media} areaName={me.areas[prof.area_key] || ''} cityName={CITY_NAMES[me.city] || me.city} />
+            <ProfileCard p={prof} media={media} areaName={prof.area_text || me.areas[prof.area_key] || ''} cityName={CITY_NAMES[me.city] || me.city} />
           </div>
         </div>
       )}

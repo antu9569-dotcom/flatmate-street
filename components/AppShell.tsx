@@ -43,7 +43,7 @@ export default function AppShell({ children }: { children: (me: Me) => ReactNode
     const text = {
       loading: 'Loading',
       out: 'Sign in or join first.',
-      pending: 'Your selfie is still being checked. We will let you in as soon as it is approved.',
+      pending: 'Your profile is being reviewed. Other women will see you, and you can start browsing, as soon as it is approved.',
       closed: `Gharwali has not opened in ${areaName} yet. Invite friends to open it sooner.`,
     }[gate as 'loading' | 'out' | 'pending' | 'closed'];
     return (
