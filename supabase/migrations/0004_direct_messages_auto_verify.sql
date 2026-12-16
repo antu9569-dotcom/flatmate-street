@@ -44,8 +44,4 @@ create or replace function public.submit_selfie() returns void language sql secu
 $$;
 
 -- The referral point is earned on approval; the old trigger only fired on update, so cover inserts too.
-drop trigger if exists on_selfie_approved on public.verifications;
-create trigger on_selfie_approved after insert or update on public.verifications for each row execute function public.reward_referrer();
-
--- Approve anyone who was waiting for a manual check.
-update public.verifications set selfie_status = 'approved' where selfie_status = 'pending';
+create or replace trigger on_selfie_approved after insert or update on public.verifications for each row execute function public.reward_referrer();
