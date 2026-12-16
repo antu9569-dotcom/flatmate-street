@@ -15,7 +15,7 @@ const STEPS = ['Email', 'Code', 'Basics', 'Photos', 'Room', 'Selfie', 'How you l
 // Screens in the order she sees them: sign in, live selfie first, then her profile and photos.
 const ORDER = [0, 1, 5, 2, 3, 4, 6, 7, 8, 9];
 const FIRST_AFTER_SIGN_IN = ORDER[2];
-const FIRST_PROMPTS: Prompt[] = [{ q: HOME_PROMPTS[0], a: '' }, { q: PROMPT_GROUPS.Kitchen[0], a: '' }, { q: PROMPT_GROUPS.Weekends[0], a: '' }];
+const FIRST_PROMPTS: Prompt[] = [{ q: '', a: '' }, { q: '', a: '' }, { q: '', a: '' }];
 
 async function shrink(file: File): Promise<Blob> {
   const img = await createImageBitmap(file);
@@ -46,6 +46,8 @@ export default function Join() {
   const [likes, setLikes] = useState<string[]>([]);
   const [prompts, setPrompts] = useState<Prompt[]>(FIRST_PROMPTS);
   const [wait, setWait] = useState<any>(null);
+  const [picking, setPicking] = useState<number | null>(null);
+  const [pickCat, setPickCat] = useState(Object.keys(PROMPT_GROUPS)[0]);
 
   const hasRoom = b.looking === 'A flatmate for my flat';
 
@@ -337,21 +339,36 @@ export default function Join() {
           </>}
 
           {step === 8 && <>
-            <h2>Three prompts</h2>
-            <p>At least one from Living with me or House rules, so she knows what living with you is like.</p>
-            {prompts.map((p, i) => (
-              <div className="pr" key={i}>
-                <select value={p.q} aria-label={`Prompt ${i + 1}`} onChange={e => setPrompts(prompts.map((x, j) => j === i ? { ...x, q: e.target.value } : x))}>
-                  {Object.entries(PROMPT_GROUPS).map(([g, qs]) => (
-                    <optgroup key={g} label={g}>
-                      {qs.filter(q => q === p.q || !prompts.some(x => x.q === q)).map(q => <option key={q}>{q}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-                <textarea maxLength={150} value={p.a} aria-label="Your answer" onChange={e => setPrompts(prompts.map((x, j) => j === i ? { ...x, a: e.target.value } : x))} />
+            <h2>Write your profile answers</h2>
+            <p>Pick 3 prompts and answer them in your own words. At least one from Living with me or House rules.</p>
+            {prompts.map((p, i) => p.q ? (
+              <div className="hp" key={i}>
+                <div className="hp-top">
+                  <button type="button" className="hp-q" onClick={() => { setPickCat(Object.keys(PROMPT_GROUPS)[0]); setPicking(i); }}>{p.q} <span aria-hidden="true">&#9998;</span></button>
+                  <button type="button" className="hp-x" aria-label="Remove this prompt" onClick={() => setPrompts(prompts.map((x, j) => j === i ? { q: '', a: '' } : x))}>&times;</button>
+                </div>
+                <textarea className="hp-a" maxLength={150} placeholder="Write your answer" value={p.a} aria-label={p.q} onChange={e => setPrompts(prompts.map((x, j) => j === i ? { ...x, a: e.target.value } : x))} />
                 <div className="count">{p.a.length}/150</div>
               </div>
+            ) : (
+              <button type="button" className="hp hp-empty" key={i} onClick={() => { setPickCat(Object.keys(PROMPT_GROUPS)[0]); setPicking(i); }}>
+                <span>Select a prompt</span><b aria-hidden="true">+</b>
+              </button>
             ))}
+            {picking !== null && (
+              <div className="sheet" role="dialog" aria-modal="true" aria-label="Choose a prompt">
+                <div className="in" style={{ maxHeight: '85vh', overflowY: 'auto' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <h3 style={{ margin: 0, fontSize: 22 }}>Choose a prompt</h3>
+                    <button type="button" className="hp-x" aria-label="Close" onClick={() => setPicking(null)}>&times;</button>
+                  </div>
+                  <div className="chips" style={{ margin: '12px 0' }}>{Object.keys(PROMPT_GROUPS).map(g => chip(pickCat === g, g, () => setPickCat(g)))}</div>
+                  {PROMPT_GROUPS[pickCat].filter(q => !prompts.some((x, j) => j !== picking && x.q === q)).map(q => (
+                    <button type="button" key={q} className="hp-opt" onClick={() => { setPrompts(prompts.map((x, j) => j === picking ? { q, a: x.q === q ? x.a : '' } : x)); setPicking(null); }}>{q}</button>
+                  ))}
+                </div>
+              </div>
+            )}
           </>}
 
           {step === 9 && <>
@@ -368,6 +385,7 @@ export default function Join() {
           !b.first_name.trim() && 'first name', !(+b.age >= 18 && +b.age <= 80) && 'age (18+)', typedArea.length < 2 && 'area',
           !hasRoom && +b.budget < 1000 && 'rent budget (Rs 1,000 or more)', !b.move_month && 'moving-in month', b.social.trim().length < 5 && 'Instagram or LinkedIn link',
         ].filter(Boolean).join(', ')}</p>}
+        {step === 8 && !ok && <p className="tip" style={{ marginBottom: 8 }}>Answer 3 prompts, at least one from Living with me or House rules.</p>}
         <button className="btn" disabled={!ok || busy} onClick={() => next ? next() : go(1)}>
           {busy ? 'One sec' : step === 0 ? 'Send me a link' : step === 1 ? 'Verify code' : step === 9 ? 'Finish my profile' : 'Next'}
         </button>
