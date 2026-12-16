@@ -80,7 +80,10 @@ export default function Join() {
 
   async function loadWaitlist() {
     const { data } = await supabase!.rpc('my_waitlist');
-    if (data && data.length) { setWait(data[0]); setStep(99); return true; }
+    if (data && data.length) {
+      const { data: st } = await supabase!.rpc('my_status');
+      setWait({ ...data[0], approved: st?.[0]?.selfie_status === 'approved' }); setStep(99); return true;
+    }
     return false;
   }
 
@@ -181,22 +184,13 @@ export default function Join() {
     return (
       <div id="join"><div className="center">
         <p className="grp">{wait.area_name}, {CITY_NAMES[wait.city] || wait.city}</p>
-        {wait.is_open ? (
-          <><div className="big">You are in.</div><p>{wait.area_name} is open. Browse women in your city and message anyone you would like to live with.</p>
-            <Link className="btn" href="/browse">Start browsing</Link></>
+        {wait.approved ? (
+          <><div className="big">You are in.</div><p>Your profile is approved. Browse women in your city and message anyone you would like to live with.</p>
+            <Link className="btn" href="/browse">Open my feed</Link></>
         ) : (
-          <>
-            <div className="big">#{wait.position}</div>
-            <p>in line in {wait.area_name}. Gharwali opens here at {wait.target} verified women. {wait.total} have joined so far.</p>
-            <div className="prog" style={{ margin: '12px 0 20px' }}><i style={{ width: `${Math.min(100, (wait.total / wait.target) * 100)}%` }} /></div>
-          </>
+          <><div className="big">Under review</div><p>Thanks for signing up. We check every profile by hand. Come back to this page once you are approved, and your feed will be here.</p></>
         )}
-        <div className="tip" style={{ marginTop: 20 }}>Invite a friend. When she gets verified, you move up the line. {wait.points > 0 && <b>You have {wait.points} so far.</b>}</div>
-        <div className="invite">
-          <input readOnly value={link} aria-label="Your invite link" onFocus={e => e.target.select()} />
-          <button className="btn" onClick={() => navigator.share ? navigator.share({ url: link }).catch(() => {}) : navigator.clipboard.writeText(link)}>Share</button>
-        </div>
-        <p style={{ marginTop: 24 }}><Link href="/street">Back to the street</Link></p>
+        <p style={{ marginTop: 24 }}><Link href="/">Back to home</Link></p>
       </div></div>
     );
   }

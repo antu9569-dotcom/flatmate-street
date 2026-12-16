@@ -87,13 +87,6 @@ export default function Admin() {
           </div>
         </div>
       ))}
-      <h2 style={{ fontSize: 32, margin: '28px 0 12px' }}>Areas</h2>
-      {areas.map(a => (
-        <div key={a.key} className="pr" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-          <span><b>{a.name}</b>, {a.city} &middot; {a.joined}/{a.target} joined</span>
-          <button className={a.is_open ? 'btn' : 'btn ghost'} onClick={() => toggle(a)}>{a.is_open ? 'Open' : 'Closed'}</button>
-        </div>
-      ))}
     </div></div>
   );
 }

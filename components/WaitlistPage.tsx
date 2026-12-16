@@ -66,9 +66,7 @@ export default function WaitlistPage() {
     <div className="wl-root">
       <nav className="wl-nav">
         <div className="wl-logo"><svg className="wl-sun" viewBox="0 0 11 11" width="22" height="22" shapeRendering="crispEdges" aria-hidden="true"><g fill="#FF7A1A"><rect x="5" y="0" width="1" height="2" /><rect x="5" y="9" width="1" height="2" /><rect x="0" y="5" width="2" height="1" /><rect x="9" y="5" width="2" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="8" y="2" width="1" height="1" /><rect x="2" y="8" width="1" height="1" /><rect x="8" y="8" width="1" height="1" /></g><g fill="#F4A300"><rect x="4" y="3" width="3" height="5" /><rect x="3" y="4" width="5" height="3" /></g><rect x="4" y="4" width="1" height="1" fill="#FFE27A" /></svg>gharwali</div>
-        {status !== 'done' && (
-          <a href="#wl-form" className="wl-join-btn">join the waitlist →</a>
-        )}
+        <a href="/join" className="wl-join-btn">sign in →</a>
       </nav>
 
       <div className="wl-hero">
@@ -82,47 +80,11 @@ export default function WaitlistPage() {
         <div className="wl-scroll">scroll ↓</div>
       </div>
 
-      {status === 'done' ? (
-        <div id="wl-form" className="wl-thanks">
-          <span className="wl-thanks-emoji">🧡</span>
-          <h2>You&apos;re on the list!</h2>
-          <p>{emailed ? 'We just sent a confirmation to your inbox (check spam too). ' : ''}We&apos;ll let you know as soon as Gharwali opens in your city.</p>
-        </div>
-      ) : (
-        <form id="wl-form" className="wl-form" onSubmit={submit}>
-          <input
-            className="wl-input"
-            type="text"
-            placeholder="your name"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            required minLength={1} maxLength={80}
-          />
-          <input
-            className="wl-input"
-            type="email"
-            placeholder="your email"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-          />
-          <div className="wl-cities">
-            {CITIES.map(ct => (
-              <button
-                key={ct.key}
-                type="button"
-                className={`wl-city${city === ct.key ? ' wl-city-sel' : ''}`}
-                onClick={() => setCity(ct.key)}
-              >{ct.label}</button>
-            ))}
-          </div>
-          {err && <p className="wl-err">{err}</p>}
-          <button type="submit" className="wl-submit" disabled={status === 'loading'}>
-            {status === 'loading' ? 'joining…' : 'join the waitlist →'}
-          </button>
-          <p className="wl-fine">Just your city for now. No spam, ever.</p>
-        </form>
-      )}
+      <div id="wl-form" className="wl-thanks">
+        <h2>Get early access</h2>
+        <p>Sign in with your email, do a quick live selfie and make your profile now. We check every profile by hand, so you are approved and ready the day we launch.</p>
+        <a href="/join" className="wl-submit" style={{ display: 'inline-block', marginTop: 20, textDecoration: 'none' }}>Sign up / Sign in →</a>
+      </div>
 
       <style>{`
         .wl-root{background:#FFFDF7;min-height:100vh;font-family:'Anek Latin',sans-serif;color:#2A1630}

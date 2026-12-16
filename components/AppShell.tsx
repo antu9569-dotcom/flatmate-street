@@ -27,7 +27,6 @@ export default function AppShell({ children }: { children: (me: Me) => ReactNode
       if (!s) return setGate('out');
       setAreaName(s.area_name);
       if (s.selfie_status !== 'approved') return setGate('pending');
-      if (!s.area_open) return setGate('closed');
       const [{ data: p }, { data: a }] = await Promise.all([
         supabase!.from('profiles').select('*').eq('id', u.id).single(),
         supabase!.from('areas').select('key,name,city'),
