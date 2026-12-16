@@ -155,7 +155,7 @@ export default function Join() {
     <div id="join"><div className="center">
       <h2 style={{ fontSize: 32 }}>Almost ready</h2>
       <p className="notice">Sign-up turns on once the database is connected. If you set it up already, check NEXT_PUBLIC_SUPABASE_URL in Vercel: it should look like https://xxxx.supabase.co.</p>
-      <Link className="btn ghost" href="/">Back to the street</Link>
+      <Link className="btn ghost" href="/street">Back to the street</Link>
     </div></div>
   );
 
@@ -181,7 +181,7 @@ export default function Join() {
           <input readOnly value={link} aria-label="Your invite link" onFocus={e => e.target.select()} />
           <button className="btn" onClick={() => navigator.share ? navigator.share({ url: link }).catch(() => {}) : navigator.clipboard.writeText(link)}>Share</button>
         </div>
-        <p style={{ marginTop: 24 }}><Link href="/">Back to the street</Link></p>
+        <p style={{ marginTop: 24 }}><Link href="/street">Back to the street</Link></p>
       </div></div>
     );
   }
@@ -233,7 +233,7 @@ export default function Join() {
           {busy ? 'One sec' : 'Send me a link'}
         </button>
       </div>
-      <p className="join-back"><Link href="/">&#8592; Back to the street</Link></p>
+      <p className="join-back"><Link href="/street">&#8592; Back to the street</Link></p>
     </div>
   );
 
@@ -242,7 +242,7 @@ export default function Join() {
       <div className="app">
         <div className="bar">
           {step > 2 ? <button className="back" aria-label="Back" onClick={() => go(-1)}>&larr;</button>
-            : <Link className="back btn ghost" style={{ minHeight: 44, boxShadow: 'none' }} aria-label="Back to the street" href="/">&larr;</Link>}
+            : <Link className="back btn ghost" style={{ minHeight: 44, boxShadow: 'none' }} aria-label="Back to the street" href="/street">&larr;</Link>}
           <div className="prog" role="progressbar" aria-valuenow={step + 1} aria-valuemax={STEPS.length}><i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} /></div>
         </div>
 

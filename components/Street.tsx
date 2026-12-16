@@ -19,7 +19,9 @@ export default function Street() {
     return () => { alive = false; cleanup?.(); };
   }, []);
 
+  // The outer div stays React's own node: GSAP wraps the pinned #home in a spacer, which React must not remove itself.
   return (
+    <div>
     <div id="home" ref={root}>
       <div className="top">
         <div className="brand">gharwali</div>
@@ -42,6 +44,7 @@ export default function Street() {
         </div>
         <div className="hint" id="hint">Scroll to walk the street</div>
       </div>
+    </div>
     </div>
   );
 }
