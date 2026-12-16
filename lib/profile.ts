@@ -57,7 +57,7 @@ export type Media = { photos: string[]; room: string[] };
 export function monthName(m?: string | null) {
   if (!m) return '';
   const [y, mo] = m.split('-').map(Number);
-  return new Date(y, mo - 1, 1).toLocaleString('en-IN', { month: 'long' });
+  return new Date(y, mo - 1, 1).toLocaleString('en-IN', { month: 'long', year: 'numeric' });
 }
 
 export const rupees = (n?: number | null) => (n ? 'Rs ' + n.toLocaleString('en-IN') : '');
