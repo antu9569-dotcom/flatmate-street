@@ -30,7 +30,7 @@ export default function WaitlistPage() {
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=7' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=8' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
@@ -51,7 +51,7 @@ export default function WaitlistPage() {
       }
       (window as any).chaiStep = max;
       setStep(max);
-    }, { rootMargin: '0px 0px -25% 0px', threshold: 0.2 });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
     steps.forEach(s => io.observe(s));
     return () => { io.disconnect(); (window as any).chaiStep = undefined; };
   }, []);
@@ -132,7 +132,7 @@ export default function WaitlistPage() {
         .wl-scene{position:relative;width:100%;max-width:min(1444px,calc((100vh - 140px) * 1.6667));margin:0 auto;flex-shrink:0}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
         .wl-steam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-        .wl-step{height:50vh;pointer-events:none}.wl-step[data-step="3"]{height:95vh}
+        .wl-step{height:42vh;pointer-events:none}.wl-step[data-step="3"]{height:80vh}
         .wl-hint{font-family:'Anek Latin',Arial,sans-serif;font-weight:700;font-size:14px;letter-spacing:.06em;background:#2A1630;color:#fff;padding:6px 14px;animation:wlbob 1.6s ease-in-out infinite}
         @keyframes wlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
         .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
@@ -152,18 +152,21 @@ export default function WaitlistPage() {
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
         .wl-say{display:none}
         @media(max-width:700px){
-          .wl-sticky{justify-content:flex-end;gap:10px;padding:76px 0 18px}
-          .wl-say{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;gap:16px;width:100%;min-height:0;padding:0 18px;box-sizing:border-box}
-          .wl-b{margin:0;font:800 clamp(22px,7.4vw,32px)/1.1 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:4px 4px 0 #2A1630;padding:10px 16px 8px;max-width:86%;opacity:0;transform:translateY(18px) scale(.92);transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.6,.4,1);position:relative}
+          .wl-hero{padding-top:78px}
+          .wl-hint{display:none}
+          .wl-hero .wl-sub{font-size:15px;margin-top:8px}
+          .wl-stage{margin-top:-6vh}
+          .wl-sticky{justify-content:flex-start;gap:12px;padding:10px 0 0}
+          .wl-say{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:0 16px;box-sizing:border-box;order:2}
+          .wl-scene{width:200vw;max-width:none;margin:0 !important;order:1}
+          .wl-b{margin:0;font:800 clamp(17px,5.4vw,22px)/1.05 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:7px 12px 6px;max-width:82%;opacity:0;transform:translateY(12px) scale(.92);transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.6,.4,1);position:relative}
           .wl-b.on{opacity:1;transform:none}
           .wl-b0{align-self:center;color:#2A1630}
           .wl-b1{align-self:flex-start;color:#C8175D}
           .wl-b2{align-self:flex-end;color:#C8175D}
-          .wl-b::after{content:'';position:absolute;bottom:-11px;width:12px;height:8px;background:#2A1630;clip-path:polygon(0 0,100% 0,50% 100%)}
-          .wl-b0::after{left:calc(50% - 6px)}.wl-b1::after{left:26px}.wl-b2::after{right:26px}
-          .wl-scene{width:245vw;margin-top:-62vw !important}
+          .wl-b::after{content:'';position:absolute;top:-10px;width:11px;height:7px;background:#2A1630;clip-path:polygon(0 100%,100% 100%,50% 0)}
+          .wl-b0::after{left:calc(50% - 5px)}.wl-b1::after{left:24px}.wl-b2::after{right:24px}
         }
-        @media(max-width:700px){.wl-hero{padding-top:90px}.wl-stage{margin-top:0}.wl-scene{max-width:none;margin:0}}
       `}</style>
     </div>
   );
