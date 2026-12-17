@@ -37,6 +37,23 @@ export default function WaitlistPage() {
     return () => stop?.();
   }, []);
 
+  /* ── advance the banners as each scroll step comes into view (mobile-friendly) ── */
+  useEffect(() => {
+    (window as any).chaiStep = 0;
+    const steps = Array.from(document.querySelectorAll<HTMLElement>('.wl-step'));
+    if (!steps.length) return;
+    const io = new IntersectionObserver((ents) => {
+      let max = (window as any).chaiStep || 0;
+      for (const e of ents) {
+        const n = Number(e.target.getAttribute('data-step') || 0);
+        if (e.isIntersecting && n > max) max = n;
+      }
+      (window as any).chaiStep = max;
+    }, { rootMargin: '0px 0px -40% 0px', threshold: 0.2 });
+    steps.forEach(s => io.observe(s));
+    return () => { io.disconnect(); (window as any).chaiStep = undefined; };
+  }, []);
+
   /* ── form submission ── */
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -81,9 +98,9 @@ export default function WaitlistPage() {
             <canvas ref={steamRef} className="wl-steam" />
           </div>
         </div>
-        <section className="wl-step"><div className="wl-cap">new in town?<span>scroll ↓</span></div></section>
-        <section className="wl-step"><div className="wl-cap">not anymore...<span>keep scrolling ↓</span></div></section>
-        <section className="wl-step"><div className="wl-cap">...found my people.<span>almost there ↓</span></div></section>
+        <section className="wl-step" data-step="1" aria-label="new in town?"><span className="wl-hint">scroll ↓</span></section>
+        <section className="wl-step" data-step="2" aria-label="not anymore"><span className="wl-hint">keep scrolling ↓</span></section>
+        <section className="wl-step" data-step="3" aria-label="found my people"><span className="wl-hint">almost there ↓</span></section>
       </div>
 
       <div id="wl-form" className="wl-thanks">
@@ -107,9 +124,9 @@ export default function WaitlistPage() {
         .wl-scene{position:relative;width:100%;max-width:1444px;margin:0 auto}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
         .wl-steam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-        .wl-step{height:100vh;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12vh;pointer-events:none}
-        .wl-cap{font-family:'Pixelify Sans',monospace;font-weight:700;font-size:clamp(28px,4.5vw,52px);background:#2A1630;color:#F4A300;padding:10px 24px 12px;border:4px solid #2A1630;box-shadow:6px 6px 0 #C8175D;text-align:center;line-height:1.1}
-        .wl-cap span{display:block;font-family:'Anek Latin',Arial,sans-serif;font-size:14px;color:#FFFDF7;margin-top:8px;letter-spacing:.06em;animation:wlbob 1.6s ease-in-out infinite}
+        .wl-step{height:100vh;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4vh;pointer-events:none}
+        .wl-hint{font-family:'Anek Latin',Arial,sans-serif;font-weight:700;font-size:14px;letter-spacing:.06em;background:#2A1630;color:#fff;padding:6px 14px;animation:wlbob 1.6s ease-in-out infinite}
+        .wl-step[data-step="3"] .wl-hint{display:none}
         @keyframes wlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
         .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
         .wl-input{font:600 17px 'Anek Latin';border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:14px 16px;background:#fff;color:#2A1630;outline:none}
@@ -126,9 +143,7 @@ export default function WaitlistPage() {
         .wl-thanks-emoji{font-size:48px;display:block;margin-bottom:16px}
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
-        html{scroll-snap-type:y proximity;scroll-behavior:smooth}
-        .wl-step{scroll-snap-align:center}
-        @media(max-width:640px){.wl-hero{padding-top:90px}.wl-cap{font-size:26px}}
+        @media(max-width:640px){.wl-hero{padding-top:90px}}
       `}</style>
     </div>
   );

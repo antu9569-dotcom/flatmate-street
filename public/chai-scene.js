@@ -366,7 +366,8 @@ window.drawChaiScene=function(cv,ov){
   if(RM){GIRLS.forEach(g=>girl(g,false));banner(...ASK,BK());banner(...A1,BK());banner(...A2,BK());return()=>{}}
   // the conversation follows the scroll: vendor asks, then "both...", then "...like us."
   const docEl=document.documentElement;
-  function stage(sec){const M=docEl.scrollHeight-innerHeight;if(M<30)return sec<.6?0:sec<1.6?1:sec<2.4?2:3;
+  function stage(sec){if(typeof window.chaiStep==='number')return window.chaiStep;
+    const M=docEl.scrollHeight-innerHeight;if(M<30)return sec<.6?0:sec<1.6?1:sec<2.4?2:3;
     const y=scrollY,t1=Math.min(90,M*.4),t2=Math.min(180,M*.75);return y>=t2?3:y>=t1?2:y>=8?1:0}
   const shown=[-1,-1,-1];
   const popK=d=>BK()*(d<.08?.86:d<.16?1.1:1);
