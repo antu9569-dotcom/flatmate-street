@@ -30,7 +30,7 @@ export default function WaitlistPage() {
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=6' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=7' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
@@ -51,7 +51,7 @@ export default function WaitlistPage() {
       }
       (window as any).chaiStep = max;
       setStep(max);
-    }, { rootMargin: '0px 0px -40% 0px', threshold: 0.2 });
+    }, { rootMargin: '0px 0px -25% 0px', threshold: 0.2 });
     steps.forEach(s => io.observe(s));
     return () => { io.disconnect(); (window as any).chaiStep = undefined; };
   }, []);
@@ -132,7 +132,7 @@ export default function WaitlistPage() {
         .wl-scene{position:relative;width:100%;max-width:min(1444px,calc((100vh - 140px) * 1.6667));margin:0 auto;flex-shrink:0}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
         .wl-steam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-        .wl-step{height:100vh;pointer-events:none}
+        .wl-step{height:50vh;pointer-events:none}.wl-step[data-step="3"]{height:95vh}
         .wl-hint{font-family:'Anek Latin',Arial,sans-serif;font-weight:700;font-size:14px;letter-spacing:.06em;background:#2A1630;color:#fff;padding:6px 14px;animation:wlbob 1.6s ease-in-out infinite}
         @keyframes wlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
         .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
@@ -161,7 +161,7 @@ export default function WaitlistPage() {
           .wl-b2{align-self:flex-end;color:#C8175D}
           .wl-b::after{content:'';position:absolute;bottom:-11px;width:12px;height:8px;background:#2A1630;clip-path:polygon(0 0,100% 0,50% 100%)}
           .wl-b0::after{left:calc(50% - 6px)}.wl-b1::after{left:26px}.wl-b2::after{right:26px}
-          .wl-scene{width:215vw;margin-top:-54vw !important}
+          .wl-scene{width:245vw;margin-top:-62vw !important}
         }
         @media(max-width:700px){.wl-hero{padding-top:90px}.wl-stage{margin-top:0}.wl-scene{max-width:none;margin:0}}
       `}</style>
