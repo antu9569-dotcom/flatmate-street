@@ -363,17 +363,17 @@ window.drawChaiScene=function(cv,ov){
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
   const ASK=[80,50,'NEW IN TOWN?',INK], A1=[44,61,'NOT ANYMORE...','#C8175D'], A2=[148,61,'...FOUND MY PEOPLE.','#C8175D'];
   const NARROW=()=>matchMedia('(max-width:700px)').matches, A1N=[60,58,'NOT ANYMORE...','#C8175D'], A2N=[123,58,'...FOUND MY PEOPLE.','#C8175D'];
-  if(NARROW()){GIRLS.splice(0,GIRLS.length,GIRLS[1],GIRLS[2]);GIRLS[0].x=CX-44;GIRLS[1].x=CX+25}
-  const bns=()=>NARROW()?[ASK,A1N,A2N]:[ASK,A1,A2];
+  if(NARROW()){GIRLS.splice(0,GIRLS.length,GIRLS[1],GIRLS[2]);GIRLS[0].x=CX-42;GIRLS[1].x=CX+23}
+  const bns=()=>NARROW()?[]:[ASK,A1,A2];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(RM){GIRLS.forEach(g=>girl(g,false));bns().forEach(b=>banner(...b,BK()));return()=>{}}
+  
   // the conversation follows the scroll: vendor asks, then "both...", then "...like us."
   const docEl=document.documentElement;
   function stage(sec){if(typeof window.chaiStep==='number')return window.chaiStep;
     const M=docEl.scrollHeight-innerHeight;if(M<30)return sec<.6?0:sec<1.6?1:sec<2.4?2:3;
     const y=scrollY,t1=Math.min(90,M*.4),t2=Math.min(180,M*.75);return y>=t2?3:y>=t1?2:y>=8?1:0}
   const shown=[-1,-1,-1];
-  const popK=d=>BK()*(d<.08?.86:d<.16?1.1:1);
+  const popK=d=>RM?BK():BK()*(d<.08?.86:d<.16?1.1:1);
   let puffs=[],raf=0;const t0=performance.now(),SIP=5.2;
   function frame(now){
     const sec=(now-t0)/1000;

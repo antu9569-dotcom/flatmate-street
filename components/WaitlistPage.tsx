@@ -30,7 +30,7 @@ export default function WaitlistPage() {
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=5' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=6' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
@@ -95,6 +95,11 @@ export default function WaitlistPage() {
 
       <div className="wl-stage">
         <div className="wl-sticky">
+          <div className="wl-say" aria-hidden="true">
+            <p className={'wl-b wl-b0' + (step >= 1 ? ' on' : '')}>NEW IN TOWN?</p>
+            <p className={'wl-b wl-b1' + (step >= 2 ? ' on' : '')}>NOT ANYMORE...</p>
+            <p className={'wl-b wl-b2' + (step >= 3 ? ' on' : '')}>...FOUND MY PEOPLE.</p>
+          </div>
           <div className="wl-scene">
             <canvas ref={canvasRef} className="wl-canvas" />
             <canvas ref={steamRef} className="wl-steam" />
@@ -145,7 +150,20 @@ export default function WaitlistPage() {
         .wl-thanks-emoji{font-size:48px;display:block;margin-bottom:16px}
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
-        @media(max-width:700px){.wl-hero{padding-top:90px}.wl-stage{margin-top:0}.wl-scene{width:175vw;max-width:none;margin:0}}
+        .wl-say{display:none}
+        @media(max-width:700px){
+          .wl-sticky{justify-content:flex-end;gap:10px;padding:76px 0 18px}
+          .wl-say{display:flex;flex:1;flex-direction:column;justify-content:space-evenly;gap:16px;width:100%;min-height:0;padding:0 18px;box-sizing:border-box}
+          .wl-b{margin:0;font:800 clamp(22px,7.4vw,32px)/1.1 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:4px 4px 0 #2A1630;padding:10px 16px 8px;max-width:86%;opacity:0;transform:translateY(18px) scale(.92);transition:opacity .35s ease,transform .45s cubic-bezier(.2,1.6,.4,1);position:relative}
+          .wl-b.on{opacity:1;transform:none}
+          .wl-b0{align-self:center;color:#2A1630}
+          .wl-b1{align-self:flex-start;color:#C8175D}
+          .wl-b2{align-self:flex-end;color:#C8175D}
+          .wl-b::after{content:'';position:absolute;bottom:-11px;width:12px;height:8px;background:#2A1630;clip-path:polygon(0 0,100% 0,50% 100%)}
+          .wl-b0::after{left:calc(50% - 6px)}.wl-b1::after{left:26px}.wl-b2::after{right:26px}
+          .wl-scene{width:215vw;margin-top:-54vw !important}
+        }
+        @media(max-width:700px){.wl-hero{padding-top:90px}.wl-stage{margin-top:0}.wl-scene{max-width:none;margin:0}}
       `}</style>
     </div>
   );
