@@ -17,6 +17,7 @@ export default function WaitlistPage() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [err, setErr] = useState('');
+  const [already, setAlready] = useState(false);
   const [emailed, setEmailed] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -70,8 +71,8 @@ export default function WaitlistPage() {
         body: JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase(), city }),
       });
       const out = await res.json().catch(() => ({}));
-      if (out.status === 'already') { setErr("You're already on the list! 🎉"); setStatus('done'); return; }
-      if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+      if (!res.ok || !['saved', 'already'].includes(out.status)) throw new Error(out.error || `HTTP ${res.status}`);
+      setAlready(out.status === 'already');
       setEmailed(!!out.emailed);
       setStatus('done');
     } catch (ex) {
@@ -85,7 +86,7 @@ export default function WaitlistPage() {
     <div className="wl-root">
       <nav className="wl-nav">
         <div className="wl-logo"><svg className="wl-sun" viewBox="0 0 11 11" width="22" height="22" shapeRendering="crispEdges" aria-hidden="true"><g fill="#FF7A1A"><rect x="5" y="0" width="1" height="2" /><rect x="5" y="9" width="1" height="2" /><rect x="0" y="5" width="2" height="1" /><rect x="9" y="5" width="2" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="8" y="2" width="1" height="1" /><rect x="2" y="8" width="1" height="1" /><rect x="8" y="8" width="1" height="1" /></g><g fill="#F4A300"><rect x="4" y="3" width="3" height="5" /><rect x="3" y="4" width="5" height="3" /></g><rect x="4" y="4" width="1" height="1" fill="#FFE27A" /></svg>gharwali</div>
-        <a href="/join" className="wl-join-btn">sign in →</a>
+        <a href="#wl-form" className="wl-join-btn">Join waitlist ↓</a>
       </nav>
 
       <div className="wl-hero">
@@ -113,11 +114,47 @@ export default function WaitlistPage() {
         <section className="wl-step" data-step="3" aria-label="found my people" />
       </div>
 
-      <div id="wl-form" className="wl-thanks">
-        <h2>Get early access</h2>
-        <p>Sign in with your email, do a quick live selfie and make your profile now. We check every profile by hand, so you are approved and ready the day we launch.</p>
-        <a href="/join" className="wl-submit" style={{ display: 'inline-block', marginTop: 20, textDecoration: 'none' }}>Sign up / Sign in →</a>
-      </div>
+      <section id="wl-form" className="wl-thanks" aria-labelledby="wl-title">
+        <div role="status">
+          {status === 'done' && <>
+            <h2 id="wl-title">{already ? 'You’re already on the list!' : 'You’re on the list!'}</h2>
+            <p>{already ? 'We’ll email you when we launch in your original city.' :
+              <>We’ll email you when Gharwali opens in {CITIES.find(c => c.key === city)?.label}.
+                {emailed && ' We’ve sent you a confirmation email too.'}</>}</p>
+          </>}
+        </div>
+        {status !== 'done' && <>
+          <h2 id="wl-title">Join the waitlist</h2>
+          <p>We’ll email you when Gharwali opens in your city. No profile needed.</p>
+          <form onSubmit={submit}>
+            <fieldset className="wl-form" disabled={status === 'loading'}>
+              <label>Your name
+                <input className="wl-input" name="name" autoComplete="name" required maxLength={80}
+                  value={name} onChange={e => setName(e.target.value)} />
+              </label>
+              <label>Email address
+                <input className="wl-input" name="email" type="email" autoComplete="email" required maxLength={254}
+                  value={email} onChange={e => setEmail(e.target.value)} />
+              </label>
+              <fieldset>
+                <legend>Your city</legend>
+                <div className="wl-cities">
+                  {CITIES.map(c => <label key={c.key}>
+                    <input type="radio" name="city" required value={c.key} checked={city === c.key}
+                      onChange={() => setCity(c.key)} />
+                    <span className="wl-city">{c.label}</span>
+                  </label>)}
+                </div>
+              </fieldset>
+              {err && <div role="alert" className="wl-err">{err}</div>}
+              <button className="wl-submit" disabled={status === 'loading'}>
+                {status === 'loading' ? 'Joining…' : 'Join the waitlist →'}
+              </button>
+            </fieldset>
+          </form>
+        </>}
+        <a className="wl-profile" href="/join">Create a profile or sign in →</a>
+      </section>
 
       <style>{`
         .wl-root{background:#FFFDF7;min-height:100vh;font-family:'Anek Latin',sans-serif;color:#2A1630}
@@ -137,25 +174,34 @@ export default function WaitlistPage() {
         .wl-step{height:42vh;pointer-events:none}.wl-step[data-step="3"]{height:80vh}
         .wl-hint{font-family:'Anek Latin',Arial,sans-serif;font-weight:700;font-size:14px;letter-spacing:.06em;background:#2A1630;color:#fff;padding:6px 14px;animation:wlbob 1.6s ease-in-out infinite}
         @keyframes wlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-        .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
-        .wl-input{font:600 17px 'Anek Latin';border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:14px 16px;background:#fff;color:#2A1630;outline:none}
-        .wl-input:focus{box-shadow:5px 5px 0 #C8175D}
-        .wl-cities{display:flex;gap:8px;flex-wrap:wrap}
-        .wl-city{font:700 15px 'Anek Latin';border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:8px 14px 6px;background:#fff;color:#2A1630;cursor:pointer;transition:none}
-        .wl-city-sel{background:#C8175D;color:#fff;box-shadow:3px 3px 0 #2A1630}
+        .wl-root{display:flow-root;padding-bottom:60px}
+        .wl-thanks{scroll-margin-top:90px;width:calc(100% - 36px)}
+        .wl-profile{display:inline-block;margin-top:24px;color:#0B5D5E;font-weight:700}
+        .wl-root fieldset,.wl-root legend{border:none;margin:0;padding:0}
+        .wl-root .wl-form{margin-top:20px;display:flex;flex-direction:column;gap:16px;text-align:left;font-weight:700}
+        .wl-input,.wl-city{display:block;width:100%;font:inherit;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:10px;background:#fff;color:#2A1630;margin-top:4px}
+        .wl-cities{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+        .wl-cities label{position:relative}
+        .wl-cities input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+        .wl-city{text-align:center;font-size:15px;padding:10px 2px}
+        .wl-cities input:focus-visible+span{outline:3px solid #0B5D5E;outline-offset:2px}
+        .wl-cities input:checked+span{background:#C8175D;color:#fff}
         .wl-submit{font:800 17px 'Anek Latin';background:#2A1630;color:#fff;border:3px solid #2A1630;box-shadow:4px 4px 0 #C8175D;padding:14px 20px;cursor:pointer;letter-spacing:.02em}
         .wl-submit:hover{background:#C8175D;box-shadow:4px 4px 0 #2A1630}
         .wl-submit:disabled{opacity:.6;cursor:not-allowed}
         .wl-err{color:#C8175D;font-weight:600;font-size:14px;margin:0}
         .wl-fine{font-size:13px;color:#9A8AA6;text-align:center;margin:0}
-        .wl-thanks{max-width:440px;margin:60px auto 80px;padding:40px 32px;text-align:center;border:3px solid #2A1630;box-shadow:5px 5px 0 #F4A300;background:#FFF6E4}
+        .wl-thanks{max-width:440px;margin:60px auto 0;padding:30px 20px;text-align:center;border:3px solid #2A1630;box-shadow:5px 5px 0 #F4A300;background:#FFF6E4}
         .wl-thanks-emoji{font-size:48px;display:block;margin-bottom:16px}
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
         .wl-say{display:none}
         .wl-crop{display:contents}
         @media(max-width:700px){
-          .wl-hero{padding-top:60px}
+          .wl-nav{padding:10px 12px}
+          .wl-logo{font-size:18px}
+          .wl-join-btn{font-size:14px;padding:7px}
+          .wl-hero{padding-top:80px}
           .wl-hero .wl-cook{font-size:clamp(30px,8vw,40px);margin-bottom:10px}
           .wl-hero .wl-sub{font-size:15px;margin-top:6px}
           .wl-hint{display:none}

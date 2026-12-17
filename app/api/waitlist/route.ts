@@ -37,12 +37,16 @@ async function sendConfirmation(to: string, name: string, city: string) {
 export async function POST(request: Request) {
   let body: { name?: unknown; email?: unknown; city?: unknown };
   try { body = await request.json(); } catch { return Response.json({ error: 'bad_request' }, { status: 400 }); }
-  const name = typeof body.name === 'string' ? body.name.trim().slice(0, 80) : '';
+  if (!body) return Response.json({ error: 'invalid' }, { status: 400 });
+  const name = typeof body.name === 'string' ? body.name.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const city = typeof body.city === 'string' ? body.city : '';
-  if (!name || !EMAIL_RE.test(email) || !CITIES[city]) return Response.json({ error: 'invalid' }, { status: 400 });
+  if (!name || name.length > 80 || email.length > 254 || !EMAIL_RE.test(email) || /[,;<>]/.test(email) || !Object.hasOwn(CITIES, city)) return Response.json({ error: 'invalid' }, { status: 400 });
 
-  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return Response.json({ error: 'unavailable' }, { status: 503 });
+  const sb = createClient(url, key, { auth: { persistSession: false } });
   const { error } = await sb.from('early_waitlist').insert({ name, email, city });
   if (error) {
     if (error.code === '23505') return Response.json({ status: 'already' });
