@@ -24,19 +24,26 @@ export default function WaitlistPage() {
   /* ── draw the chai stall scene (public/chai-scene.js: detailed ladies, steam, pixel banners) ── */
   useEffect(() => {
     let stop: (() => void) | undefined;
+    const phone = window.matchMedia('(max-width:700px)');
     const run = () => {
+      stop?.();
       const w = window as unknown as { drawChaiScene?: (a: HTMLCanvasElement, b: HTMLCanvasElement) => () => void };
       if (w.drawChaiScene && canvasRef.current && steamRef.current) stop = w.drawChaiScene(canvasRef.current, steamRef.current);
     };
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=24' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=25' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
     }
-    return () => stop?.();
+    phone.addEventListener('change', run);
+    return () => {
+      phone.removeEventListener('change', run);
+      document.querySelector('script[data-chai-scene]')?.removeEventListener('load', run);
+      stop?.();
+    };
   }, []);
 
   /* ── advance the banners as each scroll step comes into view (mobile-friendly) ── */
@@ -87,6 +94,7 @@ export default function WaitlistPage() {
       <nav className="wl-nav">
         <div className="wl-logo"><svg className="wl-sun" viewBox="0 0 11 11" width="22" height="22" shapeRendering="crispEdges" aria-hidden="true"><g fill="#FF7A1A"><rect x="5" y="0" width="1" height="2" /><rect x="5" y="9" width="1" height="2" /><rect x="0" y="5" width="2" height="1" /><rect x="9" y="5" width="2" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="8" y="2" width="1" height="1" /><rect x="2" y="8" width="1" height="1" /><rect x="8" y="8" width="1" height="1" /></g><g fill="#F4A300"><rect x="4" y="3" width="3" height="5" /><rect x="3" y="4" width="5" height="3" /></g><rect x="4" y="4" width="1" height="1" fill="#FFE27A" /></svg>gharwali</div>
         <a href="#wl-form" className="wl-join-btn">Join waitlist ↓</a>
+        <a className="wl-join-btn wl-login" href="/join">sign in →</a>
       </nav>
 
       <div className="wl-hero">
@@ -197,35 +205,25 @@ export default function WaitlistPage() {
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
         .wl-say{display:none}
         .wl-crop{display:contents}
+        .wl-login{display:none}
         @media(max-width:700px){
-          .wl-nav{padding:10px 12px}
-          .wl-logo{font-size:18px}
-          .wl-join-btn{font-size:14px;padding:7px}
-          .wl-hero{padding-top:96px}
-          .wl-hero .wl-cook{font-size:clamp(30px,8vw,40px);margin-bottom:14px}
-          .wl-hero .wl-sub{font-size:15px;margin-top:6px}
-          .wl-hint{display:none}
-          /* Give the intro and signup card room around the full-width scene. */
-          .wl-stage{margin-top:18px;margin-bottom:28px}
-          /* sticky fills from just under the heading to the bottom of the screen; pins under the nav while the taglines pop in */
-          .wl-sticky{position:sticky;top:64px;height:calc(100svh - 64px);display:block;justify-content:initial;align-items:initial;gap:0;padding:0;overflow:hidden}
-          /* the cropped stall scene fills the sticky by height (centred), so there is no white above or below */
-          .wl-crop{display:flex;position:absolute;inset:0;overflow:hidden;justify-content:center;align-items:flex-end}
-          .wl-scene{position:relative;left:auto;bottom:auto;transform:none;width:auto;height:100%;max-width:none;margin:0 !important}
-          .wl-canvas{height:100%;width:auto}
-          .wl-steam{left:0;top:0;width:100%;height:100%}
-          /* taglines overlay the upper scene (above the ladies' heads) — no extra white */
-          .wl-say{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:0 18px;box-sizing:border-box;position:absolute;top:10px;left:0;z-index:3;pointer-events:none}
-          .wl-b{margin:0;font:800 clamp(16px,5vw,20px)/1.05 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:6px 11px 5px;max-width:82%;opacity:0;transform:translateY(10px) scale(.92);transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.6,.4,1);position:relative}
-          .wl-b.on{opacity:1;transform:none}
-          .wl-b0{align-self:center;color:#2A1630}
-          .wl-b1{align-self:flex-start;color:#C8175D}
-          .wl-b2{align-self:flex-end;color:#C8175D}
-          .wl-b::after{content:'';position:absolute;bottom:-10px;width:11px;height:7px;background:#2A1630;clip-path:polygon(0 0,100% 0,50% 100%)}
+          .wl-nav{position:relative;padding:14px 6.15vw 0}
+          .wl-join-btn,.wl-step,.wl-hint{display:none}
+          .wl-login{display:grid;place-items:center;min-width:95px;min-height:44px;padding:5px 12px;font-size:16px}
+          .wl-logo{height:45px}
+          .wl-hero{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
+          .wl-stage{margin:clamp(42px,calc(33vw - 59px),84px) 0 0}
+          .wl-sticky{position:static;height:auto;padding:0;gap:0}
+          .wl-say{display:flex;flex-direction:column;gap:9px;width:100%;padding:0 4.1vw 14px}
+          .wl-b{margin:0;position:relative;font:800 clamp(16px,5.4vw,24px)/1 'Anek Latin',Arial,sans-serif;background:white;border:3px solid var(--ink);box-shadow:3px 3px var(--ink);padding:8px 12px 6px}
+          .wl-b0{align-self:center}
+          .wl-b1{align-self:flex-start;color:var(--rani)}
+          .wl-b2{align-self:flex-end;color:var(--rani)}
+          .wl-b::after{content:'';position:absolute;bottom:-10px;width:11px;height:7px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%)}
           .wl-b0::after{left:calc(50% - 5px)}.wl-b1::after{left:24px}.wl-b2::after{right:24px}
-          /* Shorter scroll between phone banners. */
-          .wl-step{height:26vh}.wl-step[data-step="3"]{height:30vh}
-          .wl-thanks{margin-top:0}
+          .wl-scene{max-width:none;aspect-ratio:93/59;margin-top:clamp(24px,11.6vw,58px)}
+          .wl-thanks{margin-top:clamp(48px,22vw,92px)}
+          .wl-input{font-size:16px}
         }
       `}</style>
     </div>

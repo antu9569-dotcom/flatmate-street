@@ -350,7 +350,7 @@ window.drawChaiScene=function(cv,ov){
   /* On a phone, crop to a near-square viewport around the stall + its two customers
      (trees, lamps and empty sky trimmed) so it fills the screen with no big white gaps. */
   const narrow=matchMedia('(max-width:700px)').matches;
-  const VX=narrow?51:0, VY=narrow?53:0, PW=narrow?88:VW, PH=narrow?61:WH;
+  const VX=narrow?48.5:0, VY=narrow?53:0, PW=narrow?93:VW, PH=narrow?59:WH;
   cv.width=PW*S;cv.height=PH*S;c=cv.getContext('2d');c.setTransform(S,0,0,S,-VX*S,-VY*S);c.imageSmoothingEnabled=false;
   drawStatic();
   const DR=Math.min(2,window.devicePixelRatio||1);ov.width=PW*S*DR;ov.height=PH*S*DR;const o=ov.getContext('2d');o.setTransform(S*DR,0,0,S*DR,-VX*S*DR,-VY*S*DR);o.imageSmoothingEnabled=false;
@@ -367,7 +367,7 @@ window.drawChaiScene=function(cv,ov){
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
   const ASK=[80,50,'NEW IN TOWN?',INK], A1=[44,61,'NOT ANYMORE...','#C8175D'], A2=[148,61,'...FOUND MY PEOPLE.','#C8175D'];
   const NARROW=()=>matchMedia('(max-width:700px)').matches, A1N=[60,58,'NOT ANYMORE...','#C8175D'], A2N=[123,58,'...FOUND MY PEOPLE.','#C8175D'];
-  if(NARROW()){GIRLS.splice(0,GIRLS.length,GIRLS[1],GIRLS[2]);GIRLS[0].x=CX-13;GIRLS[1].x=CX+13}
+  if(NARROW()){GIRLS.splice(0,GIRLS.length,GIRLS[1],GIRLS[2]);GIRLS[0].x=CX-38;GIRLS[1].x=CX+20}
   const bns=()=>NARROW()?[]:[ASK,A1,A2];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   
