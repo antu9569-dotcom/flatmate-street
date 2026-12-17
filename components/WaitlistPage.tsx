@@ -201,21 +201,21 @@ export default function WaitlistPage() {
           .wl-nav{padding:10px 12px}
           .wl-logo{font-size:18px}
           .wl-join-btn{font-size:14px;padding:7px}
-          .wl-hero{padding-top:80px}
-          .wl-hero .wl-cook{font-size:clamp(30px,8vw,40px);margin-bottom:10px}
+          .wl-hero{padding-top:96px}
+          .wl-hero .wl-cook{font-size:clamp(30px,8vw,40px);margin-bottom:14px}
           .wl-hero .wl-sub{font-size:15px;margin-top:6px}
           .wl-hint{display:none}
-          /* stall sits right under the heading and fills to the bottom — no big white gap */
-          .wl-stage{margin-top:0}
+          /* Give the intro and signup card room around the full-width scene. */
+          .wl-stage{margin-top:18px;margin-bottom:28px}
           /* sticky fills from just under the heading to the bottom of the screen; pins under the nav while the taglines pop in */
-          .wl-sticky{position:sticky;top:48px;height:calc(100vh - 48px);display:block;justify-content:initial;align-items:initial;gap:0;padding:0;overflow:hidden}
+          .wl-sticky{position:sticky;top:64px;height:calc(100svh - 64px);display:block;justify-content:initial;align-items:initial;gap:0;padding:0;overflow:hidden}
           /* the cropped stall scene fills the sticky by height (centred), so there is no white above or below */
           .wl-crop{display:flex;position:absolute;inset:0;overflow:hidden;justify-content:center;align-items:flex-end}
           .wl-scene{position:relative;left:auto;bottom:auto;transform:none;width:auto;height:100%;max-width:none;margin:0 !important}
           .wl-canvas{height:100%;width:auto}
           .wl-steam{left:0;top:0;width:100%;height:100%}
           /* taglines overlay the upper scene (above the ladies' heads) — no extra white */
-          .wl-say{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;padding:0 14px;box-sizing:border-box;position:absolute;top:10px;left:0;z-index:3;pointer-events:none}
+          .wl-say{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:0 18px;box-sizing:border-box;position:absolute;top:10px;left:0;z-index:3;pointer-events:none}
           .wl-b{margin:0;font:800 clamp(16px,5vw,20px)/1.05 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:6px 11px 5px;max-width:82%;opacity:0;transform:translateY(10px) scale(.92);transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.6,.4,1);position:relative}
           .wl-b.on{opacity:1;transform:none}
           .wl-b0{align-self:center;color:#2A1630}
@@ -223,10 +223,9 @@ export default function WaitlistPage() {
           .wl-b2{align-self:flex-end;color:#C8175D}
           .wl-b::after{content:'';position:absolute;bottom:-10px;width:11px;height:7px;background:#2A1630;clip-path:polygon(0 0,100% 0,50% 100%)}
           .wl-b0::after{left:calc(50% - 5px)}.wl-b1::after{left:24px}.wl-b2::after{right:24px}
-          /* shorter scroll on phone, and the sign-up sits flush under the stall (no white gap) */
+          /* Shorter scroll between phone banners. */
           .wl-step{height:26vh}.wl-step[data-step="3"]{height:30vh}
-          .wl-stage{margin-bottom:0}
-          .wl-form,.wl-thanks{margin-top:0}
+          .wl-thanks{margin-top:0}
         }
       `}</style>
     </div>
