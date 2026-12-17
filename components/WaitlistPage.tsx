@@ -49,8 +49,18 @@ export default function WaitlistPage() {
   /* ── advance the banners as each scroll step comes into view (mobile-friendly) ── */
   useEffect(() => {
     (window as any).chaiStep = 0;
+    // The phone layout fits on one screen. Play on load and let scrolling advance it.
+    const phone = window.matchMedia('(max-width:700px)');
+    const reveal = (n: number) => {
+      if (phone.matches) setStep(previous => Math.max(previous, n));
+    };
+    const advance = () => reveal(window.scrollY >= 80 ? 3 : window.scrollY >= 24 ? 2 : 1);
+    const timers = [280, 1050, 1820].map((delay, i) => window.setTimeout(() => reveal(i + 1), delay));
+    const resize = () => setStep(phone.matches ? 3 : (window as any).chaiStep);
+    phone.addEventListener('change', resize);
+    window.addEventListener('scroll', advance, { passive: true });
     const steps = Array.from(document.querySelectorAll<HTMLElement>('.wl-step'));
-    if (!steps.length) return;
+
     const io = new IntersectionObserver((ents) => {
       let max = (window as any).chaiStep || 0;
       for (const e of ents) {
@@ -58,10 +68,16 @@ export default function WaitlistPage() {
         if (e.isIntersecting && n > max) max = n;
       }
       (window as any).chaiStep = max;
-      setStep(max);
+      if (!phone.matches) setStep(max);
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
     steps.forEach(s => io.observe(s));
-    return () => { io.disconnect(); (window as any).chaiStep = undefined; };
+    return () => {
+      timers.forEach(timer => window.clearTimeout(timer));
+      window.removeEventListener('scroll', advance);
+      phone.removeEventListener('change', resize);
+      io.disconnect();
+      (window as any).chaiStep = undefined;
+    };
   }, []);
 
   /* ── form submission ── */
@@ -93,8 +109,7 @@ export default function WaitlistPage() {
     <div className="wl-root">
       <nav className="wl-nav">
         <div className="wl-logo"><svg className="wl-sun" viewBox="0 0 11 11" width="22" height="22" shapeRendering="crispEdges" aria-hidden="true"><g fill="#FF7A1A"><rect x="5" y="0" width="1" height="2" /><rect x="5" y="9" width="1" height="2" /><rect x="0" y="5" width="2" height="1" /><rect x="9" y="5" width="2" height="1" /><rect x="2" y="2" width="1" height="1" /><rect x="8" y="2" width="1" height="1" /><rect x="2" y="8" width="1" height="1" /><rect x="8" y="8" width="1" height="1" /></g><g fill="#F4A300"><rect x="4" y="3" width="3" height="5" /><rect x="3" y="4" width="5" height="3" /></g><rect x="4" y="4" width="1" height="1" fill="#FFE27A" /></svg>gharwali</div>
-        <a href="#wl-form" className="wl-join-btn">Join waitlist ↓</a>
-        <a className="wl-join-btn wl-login" href="/join">sign in →</a>
+        <a href="#wl-form" className="wl-join-btn">Join the waitlist</a>
       </nav>
 
       <div className="wl-hero">
@@ -133,7 +148,7 @@ export default function WaitlistPage() {
         </div>
         {status !== 'done' && <>
           <h2 id="wl-title">Join the waitlist</h2>
-          <p>We’ll email you when Gharwali opens in your city. No profile needed.</p>
+          <p>We’ll email you when Gharwali opens in your city.</p>
           <form onSubmit={submit}>
             <fieldset className="wl-form" disabled={status === 'loading'}>
               <label>Your name
@@ -156,12 +171,11 @@ export default function WaitlistPage() {
               </fieldset>
               {err && <div role="alert" className="wl-err">{err}</div>}
               <button className="wl-submit" disabled={status === 'loading'}>
-                {status === 'loading' ? 'Joining…' : 'Join the waitlist →'}
+                {status === 'loading' ? 'Joining…' : 'Join the waitlist'}
               </button>
             </fieldset>
           </form>
         </>}
-        <a className="wl-profile" href="/join">Create a profile or sign in →</a>
       </section>
 
       <style>{`
@@ -184,7 +198,6 @@ export default function WaitlistPage() {
         @keyframes wlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
         .wl-root{display:flow-root;padding-bottom:60px}
         .wl-thanks{scroll-margin-top:90px;width:calc(100% - 36px)}
-        .wl-profile{display:inline-block;margin-top:24px;color:#0B5D5E;font-weight:700}
         .wl-root fieldset,.wl-root legend{border:none;margin:0;padding:0}
         .wl-root .wl-form{margin-top:20px;display:flex;flex-direction:column;gap:16px;text-align:left;font-weight:700}
         .wl-input,.wl-city{display:block;width:100%;font:inherit;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:10px;background:#fff;color:#2A1630;margin-top:4px}
@@ -205,17 +218,24 @@ export default function WaitlistPage() {
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
         .wl-say{display:none}
         .wl-crop{display:contents}
-        .wl-login{display:none}
         @media(max-width:700px){
           .wl-nav{position:relative;padding:14px 6.15vw 0}
-          .wl-join-btn,.wl-step,.wl-hint{display:none}
-          .wl-login{display:grid;place-items:center;min-width:95px;min-height:44px;padding:5px 12px;font-size:16px}
+          .wl-step,.wl-hint{display:none}
+          .wl-join-btn{display:grid;place-items:center;min-height:44px;padding:5px 9px;font-size:clamp(14px,4vw,16px);text-align:center}
+          @media(max-width:360px){
+            .wl-nav{padding-inline:12px}
+            .wl-logo{font-size:18px;gap:4px}
+          }
           .wl-logo{height:45px}
           .wl-hero{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
           .wl-stage{margin:clamp(42px,calc(33vw - 59px),84px) 0 0}
           .wl-sticky{position:static;height:auto;padding:0;gap:0}
           .wl-say{display:flex;flex-direction:column;gap:9px;width:100%;padding:0 4.1vw 14px}
           .wl-b{margin:0;position:relative;font:800 clamp(16px,5.4vw,24px)/1 'Anek Latin',Arial,sans-serif;background:white;border:3px solid var(--ink);box-shadow:3px 3px var(--ink);padding:8px 12px 6px}
+          @media(prefers-reduced-motion:no-preference){
+            .wl-b{opacity:0;transform:translateY(12px) scale(.88);transition:opacity .22s,transform .4s cubic-bezier(.2,1.65,.4,1)}
+            .wl-b.on{opacity:1;transform:none}
+          }
           .wl-b0{align-self:center}
           .wl-b1{align-self:flex-start;color:var(--rani)}
           .wl-b2{align-self:flex-end;color:var(--rani)}
