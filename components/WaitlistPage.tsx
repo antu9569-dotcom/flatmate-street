@@ -29,7 +29,7 @@ export default function WaitlistPage() {
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=4' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
@@ -143,7 +143,7 @@ export default function WaitlistPage() {
         .wl-thanks-emoji{font-size:48px;display:block;margin-bottom:16px}
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
-        @media(max-width:640px){.wl-hero{padding-top:90px}}
+        @media(max-width:700px){.wl-hero{padding-top:90px}.wl-stage{margin-top:0}.wl-sticky{overflow:hidden}.wl-scene{width:150vw;max-width:none;margin:0;flex-shrink:0}}
       `}</style>
     </div>
   );

@@ -362,8 +362,10 @@ window.drawChaiScene=function(cv,ov){
   const SX=CX-4,x0=SX-42,cy=GR-34,T=(x,y)=>[SX+(x-SX)*K,GR+(y-GR)*K];
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
   const ASK=[80,50,'NEW IN TOWN?',INK], A1=[44,61,'NOT ANYMORE...','#C8175D'], A2=[148,61,'...FOUND MY PEOPLE.','#C8175D'];
+  const NARROW=()=>matchMedia('(max-width:700px)').matches, A1N=[60,61,'NOT ANYMORE...','#C8175D'], A2N=[128,61,'...FOUND MY PEOPLE.','#C8175D'];
+  const bns=()=>NARROW()?[ASK,A1N,A2N]:[ASK,A1,A2];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(RM){GIRLS.forEach(g=>girl(g,false));banner(...ASK,BK());banner(...A1,BK());banner(...A2,BK());return()=>{}}
+  if(RM){GIRLS.forEach(g=>girl(g,false));bns().forEach(b=>banner(...b,BK()));return()=>{}}
   // the conversation follows the scroll: vendor asks, then "both...", then "...like us."
   const docEl=document.documentElement;
   function stage(sec){if(typeof window.chaiStep==='number')return window.chaiStep;
@@ -382,7 +384,7 @@ window.drawChaiScene=function(cv,ov){
     puffs=puffs.filter(p=>p.life<p.max);
     for(const p of puffs){const q=p.life/p.max,a=(q<.25?q/.25:1-(q-.25)/.75)*.32;o.fillStyle='rgba(150,150,165,'+a.toFixed(3)+')';o.beginPath();o.arc(p.x+Math.sin(p.ph+q*5)*(.6+q*1.2),p.y,p.r0+q*2,0,6.283);o.fill()}
     const st=stage(sec);
-    [ASK,A1,A2].forEach((bn,i)=>{if(st>i){if(shown[i]<0)shown[i]=sec;banner(...bn,popK(sec-shown[i]))}else shown[i]=-1});
+    bns().forEach((bn,i)=>{if(st>i){if(shown[i]<0)shown[i]=sec;banner(...bn,popK(sec-shown[i]))}else shown[i]=-1});
     raf=requestAnimationFrame(frame);
   }
   raf=requestAnimationFrame(frame);
