@@ -19,7 +19,8 @@ export default function WaitlistPage() {
   const [err, setErr] = useState('');
   const [already, setAlready] = useState(false);
   const [emailed, setEmailed] = useState(false);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(1);
+  const stageRef = useRef<HTMLDivElement>(null);
 
   /* ── draw the chai stall scene (public/chai-scene.js: detailed ladies, steam, pixel banners) ── */
   useEffect(() => {
@@ -46,37 +47,25 @@ export default function WaitlistPage() {
     };
   }, []);
 
-  /* ── advance the banners as each scroll step comes into view (mobile-friendly) ── */
+  // Keep the canvas and phone bubbles on the same reversible scroll sequence.
   useEffect(() => {
-    (window as any).chaiStep = 0;
-    // The phone layout fits on one screen. Play on load and let scrolling advance it.
-    const phone = window.matchMedia('(max-width:700px)');
-    const reveal = (n: number) => {
-      if (phone.matches) setStep(previous => Math.max(previous, n));
+    const stage = stageRef.current!;
+    const scene = window as Window & { chaiStep?: number };
+    const update = () => {
+      const distance = Math.max(0, window.scrollY);
+      const interval = stage.offsetHeight - stage.firstElementChild!.clientHeight;
+      const next = distance >= interval * 0.68 ? 3 : distance >= interval * 0.25 ? 2 : 1;
+      scene.chaiStep = next;
+      setStep(next);
     };
-    const advance = () => reveal(window.scrollY >= 80 ? 3 : window.scrollY >= 24 ? 2 : 1);
-    const timers = [280, 1050, 1820].map((delay, i) => window.setTimeout(() => reveal(i + 1), delay));
-    const resize = () => setStep(phone.matches ? 3 : (window as any).chaiStep);
-    phone.addEventListener('change', resize);
-    window.addEventListener('scroll', advance, { passive: true });
-    const steps = Array.from(document.querySelectorAll<HTMLElement>('.wl-step'));
-
-    const io = new IntersectionObserver((ents) => {
-      let max = (window as any).chaiStep || 0;
-      for (const e of ents) {
-        const n = Number(e.target.getAttribute('data-step') || 0);
-        if (e.isIntersecting && n > max) max = n;
-      }
-      (window as any).chaiStep = max;
-      if (!phone.matches) setStep(max);
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
-    steps.forEach(s => io.observe(s));
+    const observer = new ResizeObserver(update);
+    observer.observe(stage);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
     return () => {
-      timers.forEach(timer => window.clearTimeout(timer));
-      window.removeEventListener('scroll', advance);
-      phone.removeEventListener('change', resize);
-      io.disconnect();
-      (window as any).chaiStep = undefined;
+      observer.disconnect();
+      window.removeEventListener('scroll', update);
+      delete scene.chaiStep;
     };
   }, []);
 
@@ -117,7 +106,7 @@ export default function WaitlistPage() {
         <p className="wl-sub">Gharwali helps women in India find flatmates who live the way they do.</p>
       </div>
 
-      <div className="wl-stage">
+      <div className="wl-stage" ref={stageRef}>
         <div className="wl-sticky">
           <div className="wl-say" aria-hidden="true">
             <p className={'wl-b wl-b0' + (step >= 1 ? ' on' : '')}>NEW IN TOWN?</p>
@@ -220,18 +209,23 @@ export default function WaitlistPage() {
         .wl-crop{display:contents}
         @media(max-width:700px){
           .wl-nav{position:relative;padding:14px 6.15vw 0}
-          .wl-step,.wl-hint{display:none}
+          .wl-step{height:40svh}.wl-step[data-step="3"]{height:40svh}
+          .wl-hint{margin:16px 0 6px}
           .wl-join-btn{display:grid;place-items:center;min-height:44px;padding:5px 9px;font-size:clamp(14px,4vw,16px);text-align:center}
           @media(max-width:360px){
             .wl-nav{padding-inline:12px}
             .wl-logo{font-size:18px;gap:4px}
           }
           .wl-logo{height:45px}
-          .wl-hero{position:absolute;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden}
-          .wl-stage{margin:clamp(42px,calc(33vw - 59px),84px) 0 0}
-          .wl-sticky{position:static;height:auto;padding:0;gap:0}
+          .wl-hero{padding:34px 5vw 0}
+          .wl-cook{font-size:clamp(20px,6.65vw,44px);padding:6px 9px 7px;border-width:3px;box-shadow:4px 4px var(--ink);margin-bottom:16px}
+          .wl-sub{font-size:clamp(15px,4vw,18px);line-height:1.35;text-wrap:balance}
+          .wl-stage{margin:24px 0 0}
+          .wl-sticky{top:clamp(12px,calc(50svh - 32vw - 120px),20svh);height:auto;padding:6px 0 0;gap:0}
           .wl-say{display:flex;flex-direction:column;gap:9px;width:100%;padding:0 4.1vw 14px}
           .wl-b{margin:0;position:relative;font:800 clamp(16px,5.4vw,24px)/1 'Anek Latin',Arial,sans-serif;background:white;border:3px solid var(--ink);box-shadow:3px 3px var(--ink);padding:8px 12px 6px}
+          .wl-b:not(.on){opacity:0}
+          @media(prefers-reduced-motion:reduce){.wl-hint{animation:none}}
           @media(prefers-reduced-motion:no-preference){
             .wl-b{opacity:0;transform:translateY(12px) scale(.88);transition:opacity .22s,transform .4s cubic-bezier(.2,1.65,.4,1)}
             .wl-b.on{opacity:1;transform:none}
@@ -241,7 +235,7 @@ export default function WaitlistPage() {
           .wl-b2{align-self:flex-end;color:var(--rani)}
           .wl-b::after{content:'';position:absolute;bottom:-10px;width:11px;height:7px;background:var(--ink);clip-path:polygon(0 0,100% 0,50% 100%)}
           .wl-b0::after{left:calc(50% - 5px)}.wl-b1::after{left:24px}.wl-b2::after{right:24px}
-          .wl-scene{max-width:none;aspect-ratio:93/59;margin-top:clamp(24px,11.6vw,58px)}
+          .wl-scene{max-width:none;aspect-ratio:93/59;margin-top:clamp(10px,4vw,28px)}
           .wl-thanks{margin-top:clamp(48px,22vw,92px)}
           .wl-input{font-size:16px}
         }
