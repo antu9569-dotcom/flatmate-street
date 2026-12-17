@@ -30,7 +30,7 @@ export default function WaitlistPage() {
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=8' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=17' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
@@ -155,16 +155,16 @@ export default function WaitlistPage() {
           .wl-hero{padding-top:78px}
           .wl-hint{display:none}
           .wl-hero .wl-sub{font-size:15px;margin-top:8px}
-          .wl-stage{margin-top:-6vh}
-          .wl-sticky{justify-content:flex-start;gap:12px;padding:10px 0 0}
-          .wl-say{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;padding:0 16px;box-sizing:border-box;order:2}
-          .wl-scene{width:200vw;max-width:none;margin:0 !important;order:1}
+          .wl-stage{margin-top:-4vh}
+          .wl-sticky{justify-content:center;gap:0;padding:50px 0 0}
+          .wl-say{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;padding:0 16px;box-sizing:border-box;order:1;z-index:3;position:relative;margin-bottom:-42vw;pointer-events:none}
+          .wl-scene{width:205vw;max-width:none;margin:0 !important;order:2}
           .wl-b{margin:0;font:800 clamp(17px,5.4vw,22px)/1.05 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:7px 12px 6px;max-width:82%;opacity:0;transform:translateY(12px) scale(.92);transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.6,.4,1);position:relative}
           .wl-b.on{opacity:1;transform:none}
           .wl-b0{align-self:center;color:#2A1630}
           .wl-b1{align-self:flex-start;color:#C8175D}
           .wl-b2{align-self:flex-end;color:#C8175D}
-          .wl-b::after{content:'';position:absolute;top:-10px;width:11px;height:7px;background:#2A1630;clip-path:polygon(0 100%,100% 100%,50% 0)}
+          .wl-b::after{content:'';position:absolute;bottom:-10px;width:11px;height:7px;background:#2A1630;clip-path:polygon(0 0,100% 0,50% 100%)}
           .wl-b0::after{left:calc(50% - 5px)}.wl-b1::after{left:24px}.wl-b2::after{right:24px}
         }
       `}</style>
