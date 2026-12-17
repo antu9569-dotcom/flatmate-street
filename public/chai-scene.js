@@ -352,7 +352,7 @@ window.drawChaiScene=function(cv,ov){
   const DR=Math.min(2,window.devicePixelRatio||1);ov.width=VW*S*DR;ov.height=WH*S*DR;const o=ov.getContext('2d');o.setTransform(S*DR,0,0,S*DR,0,0);o.imageSmoothingEnabled=false;
   const oR=(x,y,w,h,col)=>{o.fillStyle=col;o.fillRect(x,y,w,h)};
   const oO=(x,y,w,h,col)=>{oR(x-.5,y-.5,w+1,h+1,INK);oR(x,y,w,h,col)};
-  const BK=()=>ov.clientWidth&&ov.clientWidth<700?1.05:.8;
+  const BK=()=>matchMedia('(max-width:700px)').matches?.8:.8;
   function banner(cx,y,s,col,k){o.save();o.translate(cx,y);o.scale(k,k);o.translate(-cx,-y);o.font='700 5.4px "Anek Latin", "Arial Black", Arial, sans-serif';o.textBaseline='middle';o.textAlign='center';const w=Math.ceil(o.measureText(s).width)+6;oO(cx-w/2,y,w,8,'#FFFFFF');o.fillStyle=col;o.fillText(s,cx,y+4.4);oR(cx-1,y+8.5,2,1,INK);oR(cx-.5,y+9.5,1,1,INK);o.restore()}
   const U=.62;
   // the four customers: [x, look, flipped, sip offset in seconds]
@@ -362,7 +362,8 @@ window.drawChaiScene=function(cv,ov){
   const SX=CX-4,x0=SX-42,cy=GR-34,T=(x,y)=>[SX+(x-SX)*K,GR+(y-GR)*K];
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
   const ASK=[80,50,'NEW IN TOWN?',INK], A1=[44,61,'NOT ANYMORE...','#C8175D'], A2=[148,61,'...FOUND MY PEOPLE.','#C8175D'];
-  const NARROW=()=>matchMedia('(max-width:700px)').matches, A1N=[60,61,'NOT ANYMORE...','#C8175D'], A2N=[128,61,'...FOUND MY PEOPLE.','#C8175D'];
+  const NARROW=()=>matchMedia('(max-width:700px)').matches, A1N=[60,58,'NOT ANYMORE...','#C8175D'], A2N=[123,58,'...FOUND MY PEOPLE.','#C8175D'];
+  if(NARROW()){GIRLS.splice(0,GIRLS.length,GIRLS[1],GIRLS[2]);GIRLS[0].x=CX-44;GIRLS[1].x=CX+25}
   const bns=()=>NARROW()?[ASK,A1N,A2N]:[ASK,A1,A2];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(RM){GIRLS.forEach(g=>girl(g,false));bns().forEach(b=>banner(...b,BK()));return()=>{}}

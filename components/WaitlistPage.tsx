@@ -18,6 +18,7 @@ export default function WaitlistPage() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [err, setErr] = useState('');
   const [emailed, setEmailed] = useState(false);
+  const [step, setStep] = useState(0);
 
   /* ── draw the chai stall scene (public/chai-scene.js: detailed ladies, steam, pixel banners) ── */
   useEffect(() => {
@@ -29,7 +30,7 @@ export default function WaitlistPage() {
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=4' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=5' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
@@ -49,6 +50,7 @@ export default function WaitlistPage() {
         if (e.isIntersecting && n > max) max = n;
       }
       (window as any).chaiStep = max;
+      setStep(max);
     }, { rootMargin: '0px 0px -40% 0px', threshold: 0.2 });
     steps.forEach(s => io.observe(s));
     return () => { io.disconnect(); (window as any).chaiStep = undefined; };
@@ -97,10 +99,11 @@ export default function WaitlistPage() {
             <canvas ref={canvasRef} className="wl-canvas" />
             <canvas ref={steamRef} className="wl-steam" />
           </div>
+          <span className="wl-hint" style={{ visibility: step >= 3 ? 'hidden' : 'visible' }}>{step === 0 ? 'scroll ↓' : step === 1 ? 'keep scrolling ↓' : 'almost there ↓'}</span>
         </div>
-        <section className="wl-step" data-step="1" aria-label="new in town?"><span className="wl-hint">scroll ↓</span></section>
-        <section className="wl-step" data-step="2" aria-label="not anymore"><span className="wl-hint">keep scrolling ↓</span></section>
-        <section className="wl-step" data-step="3" aria-label="found my people"><span className="wl-hint">almost there ↓</span></section>
+        <section className="wl-step" data-step="1" aria-label="new in town?" />
+        <section className="wl-step" data-step="2" aria-label="not anymore" />
+        <section className="wl-step" data-step="3" aria-label="found my people" />
       </div>
 
       <div id="wl-form" className="wl-thanks">
@@ -119,14 +122,13 @@ export default function WaitlistPage() {
         .wl-cook{display:inline-block;font-family:'Pixelify Sans',monospace;font-weight:700;font-size:clamp(34px,5vw,60px);line-height:1.05;background:#F4A300;border:4px solid #2A1630;box-shadow:6px 6px 0 #2A1630;padding:6px 20px 8px;margin:0 0 22px}
                 .wl-sub{font-weight:500;font-size:18px;color:#5A4560;margin:0}
         .wl-hero{position:relative;z-index:2}
-        .wl-stage{position:relative;margin-top:calc(-0.22 * min(100vw,1444px))}
-        .wl-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}
-        .wl-scene{position:relative;width:100%;max-width:1444px;margin:0 auto}
+        .wl-stage{position:relative}
+        .wl-sticky{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-top:64px;box-sizing:border-box;overflow:hidden}
+        .wl-scene{position:relative;width:100%;max-width:min(1444px,calc((100vh - 140px) * 1.6667));margin:0 auto;flex-shrink:0}
         .wl-canvas{width:100%;height:auto;display:block;image-rendering:pixelated}
         .wl-steam{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
-        .wl-step{height:100vh;position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4vh;pointer-events:none}
+        .wl-step{height:100vh;pointer-events:none}
         .wl-hint{font-family:'Anek Latin',Arial,sans-serif;font-weight:700;font-size:14px;letter-spacing:.06em;background:#2A1630;color:#fff;padding:6px 14px;animation:wlbob 1.6s ease-in-out infinite}
-        .wl-step[data-step="3"] .wl-hint{display:none}
         @keyframes wlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
         .wl-form{max-width:440px;margin:60px auto 80px;padding:0 24px;display:flex;flex-direction:column;gap:14px}
         .wl-input{font:600 17px 'Anek Latin';border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:14px 16px;background:#fff;color:#2A1630;outline:none}
@@ -143,7 +145,7 @@ export default function WaitlistPage() {
         .wl-thanks-emoji{font-size:48px;display:block;margin-bottom:16px}
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
-        @media(max-width:700px){.wl-hero{padding-top:90px}.wl-stage{margin-top:0}.wl-sticky{overflow:hidden}.wl-scene{width:150vw;max-width:none;margin:0;flex-shrink:0}}
+        @media(max-width:700px){.wl-hero{padding-top:90px}.wl-stage{margin-top:0}.wl-scene{width:175vw;max-width:none;margin:0}}
       `}</style>
     </div>
   );
