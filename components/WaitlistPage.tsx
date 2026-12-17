@@ -30,7 +30,7 @@ export default function WaitlistPage() {
     const existing = document.querySelector<HTMLScriptElement>('script[data-chai-scene]');
     if (existing && (window as any).drawChaiScene) run();
     else {
-      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=17' });
+      const sc = existing || Object.assign(document.createElement('script'), { src: '/chai-scene.js?v=24' });
       sc.dataset.chaiScene = '1';
       sc.addEventListener('load', run);
       if (!existing) document.body.appendChild(sc);
@@ -100,9 +100,11 @@ export default function WaitlistPage() {
             <p className={'wl-b wl-b1' + (step >= 2 ? ' on' : '')}>NOT ANYMORE...</p>
             <p className={'wl-b wl-b2' + (step >= 3 ? ' on' : '')}>...FOUND MY PEOPLE.</p>
           </div>
-          <div className="wl-scene">
-            <canvas ref={canvasRef} className="wl-canvas" />
-            <canvas ref={steamRef} className="wl-steam" />
+          <div className="wl-crop">
+            <div className="wl-scene">
+              <canvas ref={canvasRef} className="wl-canvas" />
+              <canvas ref={steamRef} className="wl-steam" />
+            </div>
           </div>
           <span className="wl-hint" style={{ visibility: step >= 3 ? 'hidden' : 'visible' }}>{step === 0 ? 'scroll ↓' : step === 1 ? 'keep scrolling ↓' : 'almost there ↓'}</span>
         </div>
@@ -151,21 +153,34 @@ export default function WaitlistPage() {
         .wl-thanks h2{font-size:28px;font-weight:800;margin:0 0 10px}
         .wl-thanks p{color:#5A4560;font-size:16px;margin:0}
         .wl-say{display:none}
+        .wl-crop{display:contents}
         @media(max-width:700px){
-          .wl-hero{padding-top:78px}
+          .wl-hero{padding-top:60px}
+          .wl-hero .wl-cook{font-size:clamp(30px,8vw,40px);margin-bottom:10px}
+          .wl-hero .wl-sub{font-size:15px;margin-top:6px}
           .wl-hint{display:none}
-          .wl-hero .wl-sub{font-size:15px;margin-top:8px}
-          .wl-stage{margin-top:-4vh}
-          .wl-sticky{justify-content:center;gap:0;padding:50px 0 0}
-          .wl-say{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;padding:0 16px;box-sizing:border-box;order:1;z-index:3;position:relative;margin-bottom:-42vw;pointer-events:none}
-          .wl-scene{width:205vw;max-width:none;margin:0 !important;order:2}
-          .wl-b{margin:0;font:800 clamp(17px,5.4vw,22px)/1.05 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:7px 12px 6px;max-width:82%;opacity:0;transform:translateY(12px) scale(.92);transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.6,.4,1);position:relative}
+          /* stall sits right under the heading and fills to the bottom — no big white gap */
+          .wl-stage{margin-top:0}
+          /* sticky fills from just under the heading to the bottom of the screen; pins under the nav while the taglines pop in */
+          .wl-sticky{position:sticky;top:48px;height:calc(100vh - 48px);display:block;justify-content:initial;align-items:initial;gap:0;padding:0;overflow:hidden}
+          /* the cropped stall scene fills the sticky by height (centred), so there is no white above or below */
+          .wl-crop{display:flex;position:absolute;inset:0;overflow:hidden;justify-content:center;align-items:flex-end}
+          .wl-scene{position:relative;left:auto;bottom:auto;transform:none;width:auto;height:100%;max-width:none;margin:0 !important}
+          .wl-canvas{height:100%;width:auto}
+          .wl-steam{left:0;top:0;width:100%;height:100%}
+          /* taglines overlay the upper scene (above the ladies' heads) — no extra white */
+          .wl-say{display:flex;flex-direction:column;align-items:center;gap:7px;width:100%;padding:0 14px;box-sizing:border-box;position:absolute;top:10px;left:0;z-index:3;pointer-events:none}
+          .wl-b{margin:0;font:800 clamp(16px,5vw,20px)/1.05 'Anek Latin',Arial,sans-serif;background:#fff;border:3px solid #2A1630;box-shadow:3px 3px 0 #2A1630;padding:6px 11px 5px;max-width:82%;opacity:0;transform:translateY(10px) scale(.92);transition:opacity .3s ease,transform .4s cubic-bezier(.2,1.6,.4,1);position:relative}
           .wl-b.on{opacity:1;transform:none}
           .wl-b0{align-self:center;color:#2A1630}
           .wl-b1{align-self:flex-start;color:#C8175D}
           .wl-b2{align-self:flex-end;color:#C8175D}
           .wl-b::after{content:'';position:absolute;bottom:-10px;width:11px;height:7px;background:#2A1630;clip-path:polygon(0 0,100% 0,50% 100%)}
           .wl-b0::after{left:calc(50% - 5px)}.wl-b1::after{left:24px}.wl-b2::after{right:24px}
+          /* shorter scroll on phone, and the sign-up sits flush under the stall (no white gap) */
+          .wl-step{height:26vh}.wl-step[data-step="3"]{height:30vh}
+          .wl-stage{margin-bottom:0}
+          .wl-form,.wl-thanks{margin-top:0}
         }
       `}</style>
     </div>

@@ -347,9 +347,13 @@ c.restore();
 const G1={skin:'#C68642',skinS:'#A86B35',hair:'#1A1210',style:'braid',top:'kurta',top1:'#C8175D',top2:'#F7A1C4',trim:'#F4C430',dup:'#F4A300',dupS:'#D98A00',bottom:'churidar',pant:'#FFF6E4',pantS:'#E8D8B8',shoe:'jutti',shoeC:'#7A2A3A',bindi:1,earring:1,bangle:1},G2={skin:'#8D5524',skinS:'#70401A',hair:'#120C0A',style:'bun',flower:1,top:'sari',top1:'#0B8A7A',top2:'#087064',trim:'#F4C430',blouse:'#F4A300',shoe:'heel',shoeC:'#2A1630',bindi:1,earring:1,bangle:1},G4={skin:'#E0AC69',skinS:'#C08C4A',hair:'#3A2214',hairH:'#5A3A24',style:'pony',top:'tee',top1:'#9B5DE5',top2:'#7A3FC4',trim:'#FFE500',bottom:'jeans',pant:'#3D6BB3',pantS:'#2C4F8A',shoe:'sneaker',specs:1,bag:'sling',bagC:'#C8175D'};
 const OFFICE={skin:'#A86B3C',skinS:'#8A522A',hair:'#1A1210',style:'long',top:'office',top1:'#E3A72F',top2:'#B9822A',bottom:'trousers',pant:'#1E2761',pantS:'#141A45',shoe:'heel',shoeC:'#2A1630',bag:'tote',bagC:'#0B5D5E',earring:1,bindi:1};
 window.drawChaiScene=function(cv,ov){
-  cv.width=VW*S;cv.height=WH*S;c=cv.getContext('2d');c.setTransform(S,0,0,S,0,0);c.imageSmoothingEnabled=false;
+  /* On a phone, crop to a near-square viewport around the stall + its two customers
+     (trees, lamps and empty sky trimmed) so it fills the screen with no big white gaps. */
+  const narrow=matchMedia('(max-width:700px)').matches;
+  const VX=narrow?51:0, VY=narrow?53:0, PW=narrow?88:VW, PH=narrow?61:WH;
+  cv.width=PW*S;cv.height=PH*S;c=cv.getContext('2d');c.setTransform(S,0,0,S,-VX*S,-VY*S);c.imageSmoothingEnabled=false;
   drawStatic();
-  const DR=Math.min(2,window.devicePixelRatio||1);ov.width=VW*S*DR;ov.height=WH*S*DR;const o=ov.getContext('2d');o.setTransform(S*DR,0,0,S*DR,0,0);o.imageSmoothingEnabled=false;
+  const DR=Math.min(2,window.devicePixelRatio||1);ov.width=PW*S*DR;ov.height=PH*S*DR;const o=ov.getContext('2d');o.setTransform(S*DR,0,0,S*DR,-VX*S*DR,-VY*S*DR);o.imageSmoothingEnabled=false;
   const oR=(x,y,w,h,col)=>{o.fillStyle=col;o.fillRect(x,y,w,h)};
   const oO=(x,y,w,h,col)=>{oR(x-.5,y-.5,w+1,h+1,INK);oR(x,y,w,h,col)};
   const BK=()=>matchMedia('(max-width:700px)').matches?.8:.8;
@@ -363,7 +367,7 @@ window.drawChaiScene=function(cv,ov){
   const KETTLE=[[...T(x0+28,cy-26),1,.10],[...T(x0+30,cy-15),.7,.05]];
   const ASK=[80,50,'NEW IN TOWN?',INK], A1=[44,61,'NOT ANYMORE...','#C8175D'], A2=[148,61,'...FOUND MY PEOPLE.','#C8175D'];
   const NARROW=()=>matchMedia('(max-width:700px)').matches, A1N=[60,58,'NOT ANYMORE...','#C8175D'], A2N=[123,58,'...FOUND MY PEOPLE.','#C8175D'];
-  if(NARROW()){GIRLS.splice(0,GIRLS.length,GIRLS[1],GIRLS[2]);GIRLS[0].x=CX-38;GIRLS[1].x=CX+20}
+  if(NARROW()){GIRLS.splice(0,GIRLS.length,GIRLS[1],GIRLS[2]);GIRLS[0].x=CX-13;GIRLS[1].x=CX+13}
   const bns=()=>NARROW()?[]:[ASK,A1,A2];
   const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
   
